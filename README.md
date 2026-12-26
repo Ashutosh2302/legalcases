@@ -19,10 +19,10 @@ The sample cases are fictional, with dates counted from the day they are loaded.
 
 ## A ten-minute walk through
 
-1. **Overview.** Three orders are past their date. `WP/8862` already carries the officer's report and a completion date.
+1. **Overview.** Three orders are past their date. Press Review 3 late orders: they open in a side drawer, and `WP/8862` already carries the officer's report. The charts below come from the same cases; click a line to open them.
 2. **Ask for report** on `WP/20417`. Keep the date, add a note, send. The row now shows when the report is due.
 3. **The answer.** Choose Send or record answer. Send the message from your own WhatsApp or email, then enter what the officer replied and the completion date. The Overview shows it at once, also in a second window left open.
-4. **SDM again.** The answer sits under the order. This is the moment to pause on.
+4. **Back to the drawer.** The answer sits under the order. This is the moment to pause on.
 5. **Compliance.** The record of each officer: pending, overdue, and how many were completed on time.
 6. **`CONC/1184`, Hearing brief.** One page with the position, the directions, the history and the papers to carry. Print it and hand it over.
 7. **Alerts.** Prepare today's messages, and press Send to pass one on from your own WhatsApp or email. They are in Hindi, with one morning summary for the SDM.

@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Bars, Donut, MonthColumns } from "@/components/charts";
+import { Modal } from "@/components/client";
 import { ReportAnswer, ReportStep } from "@/components/report";
 import { Chip, Empty, Icon, READY, Ready, Section } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
@@ -7,7 +9,7 @@ import { addDays, daysBetween, fmt, weekday, type Lang } from "@/lib/dates";
 import { headline } from "@/lib/headline";
 import type { T } from "@/lib/i18n";
 import { getT } from "@/lib/lang";
-import { overview, reportsByDirection } from "@/lib/queries";
+import { insights, overview, reportsByDirection } from "@/lib/queries";
 import type { CaseRow } from "@/lib/types";
 import { late } from "@/lib/words";
 
@@ -19,6 +21,10 @@ export default async function Overview() {
   const o = await overview(u);
   const h = headline(o, lang, t);
   const reports = await reportsByDirection(u);
+  const x = await insights(u);
+  const onTime = x.months.reduce((n, m) => n + m.on_time, 0), done = onTime + x.months.reduce((n, m) => n + m.late, 0);
+  const asks = o.overdueList.map((d) => reports.get(d.id));
+  const said = { a: asks.filter((r) => r?.answered_on).length, b: asks.filter((r) => r && !r.answered_on).length, c: asks.filter((r) => !r).length };
   const late7 = new Set(o.overdueList.map((d) => d.id));
   const asked = u.role === "officer" ? [...reports.values()].filter((r) => !r.answered_on && !late7.has(r.direction_id)) : [];
   const week = o.horizon.filter((c) => c.next_hearing! <= o.soon);
@@ -37,16 +43,23 @@ export default async function Overview() {
           <Link href="/brief" className="btn"><Icon name="phone" />{t("Morning brief")}</Link>
         </div>
         {o.overdueList.length > 0 && (
-          <ul className="card divide-y divide-line">
-            {o.overdueList.slice(0, 4).map((d) => (
-              <li key={d.id} className="row-link flex flex-wrap items-start justify-between gap-x-6 gap-y-2 px-5 py-4 first:rounded-t-[10px] last:rounded-b-[10px] hover:bg-ground">
-                  <span className="flex-[1_1_280px]"><span className="block text-base font-semibold">{d.text}</span><span className="text-sm text-mute"><Link href={`/cases/${d.case_id}`} className="cover font-semibold text-ink">{d.case_no}</Link> · {lang === "hi" ? d.dept_name_hi : d.dept_name} · {d.next_hearing ? t("Next hearing {d}", { d: fmt(d.next_hearing, lang, "day") }) : t("Was due {d}", { d: fmt(d.due_on, lang, "long") })}</span></span>
-                  <span className="flex flex-wrap items-center gap-x-5 gap-y-0 sm:flex-col sm:items-end"><Chip tone="red">{late(daysBetween(d.due_on, o.today), t)}</Chip><span className="relative z-10"><ReportStep u={u} r={reports.get(d.id)} direction={d} t={t} lang={lang} /></span></span>
-                  <ReportAnswer r={reports.get(d.id)} t={t} lang={lang} />
-              </li>
-            ))}
-            {o.overdueList.length > 4 && <li className="px-5 py-3"><Link className="link" href="/compliance">{t("See all {n}", { n: o.overdueList.length })}</Link></li>}
-          </ul>
+          <div className="card flex flex-wrap items-center gap-x-6 gap-y-4 p-4 sm:px-6">
+            <span className="grid size-11 shrink-0 place-items-center rounded-[10px] bg-red-bg text-red max-sm:hidden"><Icon name="warn" size={22} /></span>
+            <div className="min-w-0 flex-[1_1_300px]"><p className="text-base font-semibold">{t("Oldest: {x}", { x: late(daysBetween(o.overdueList[0].due_on, o.today), t) })} · {o.overdueList[0].case_no}</p><p className="text-mute">{t("Reports: {a} received, {b} awaited, {c} not asked", said)}</p></div>
+            <Modal drawer main label={t(o.overdueList.length === 1 ? "Review the late order" : "Review {n} late orders", { n: o.overdueList.length })} title={t("Orders past their date")}>
+              <ul className="-mt-2 divide-y divide-line">
+                {o.overdueList.map((d) => (
+                  <li key={d.id} className="flex flex-col items-start gap-2 py-5 first:pt-0">
+                    <Chip tone="red">{late(daysBetween(d.due_on, o.today), t)}</Chip>
+                    <p className="text-base font-semibold">{d.text}</p>
+                    <p className="text-sm text-mute"><Link href={`/cases/${d.case_id}`} className="link">{d.case_no}</Link> · {lang === "hi" ? d.dept_name_hi : d.dept_name} · {t(d.responsible)}<span className="block">{d.next_hearing ? t("Next hearing {d}", { d: fmt(d.next_hearing, lang, "day") }) : t("Was due {d}", { d: fmt(d.due_on, lang, "long") })}</span></p>
+                    <ReportAnswer r={reports.get(d.id)} t={t} lang={lang} />
+                    <ReportStep u={u} r={reports.get(d.id)} direction={d} t={t} lang={lang} />
+                  </li>
+                ))}
+              </ul>
+            </Modal>
+          </div>
         )}
       </section>
 
@@ -64,12 +77,26 @@ export default async function Overview() {
         ))}
       </section>
 
+      <div className="grid gap-6 lg:grid-cols-2">
+        <Section title={t("How ready the pending cases are")} sub={t("Click a line to see its cases")}>
+          <Donut t={t} total={o.pending} label={t("Pending cases")} parts={[
+            { label: t("Compliance overdue"), n: x.states.overdue, color: "var(--color-red)", dot: "bg-red", href: "/cases?state=overdue" },
+            { label: t("Reply or compliance pending"), n: x.states.waiting, color: "var(--color-amber-mark)", dot: "bg-amber-mark", href: "/cases?state=waiting" },
+            { label: t("Ready"), n: x.states.ready, color: "var(--color-good)", dot: "bg-good", href: "/cases?state=ready" },
+          ]} />
+        </Section>
+        <Section title={t("Court orders completed")} sub={t("Last 12 months")} aside={<Link href="/compliance" className="link">{t("Compliance")}</Link>}>
+          {done ? <p className="text-mute"><b className="text-[28px] leading-tight font-semibold text-ink">{Math.round((onTime / done) * 100)}%</b> {t("on time: {a} of {b} orders", { a: onTime, b: done })}</p> : <p className="text-mute">{t("No order has been completed yet.")}</p>}
+          <MonthColumns months={x.months} lang={lang} t={t} />
+        </Section>
+      </div>
+
       <Section title={t("The next 14 days")} sub={t("One block is one hearing")} aside={<Link href="/calendar" className="link">{t("Open calendar")}</Link>}>
         <Horizon cases={o.horizon} from={o.today} lang={lang} t={t} />
       </Section>
 
-      <div className="flex flex-wrap items-start gap-6">
-        <div className="min-w-0 flex-[7_1_560px]">
+      <div className="flex flex-wrap gap-6">
+        <div className="min-w-0 flex-[7_1_560px] *:h-full">
           <Section title={t("Hearings this week")} aside={<Link href="/cases?tab=week" className="link">{t("See all")}</Link>}>
             {week.length ? (
               <div className="-mx-3 overflow-x-auto"><table className="table min-w-[540px]"><thead><tr><th>{t("Date")}</th><th>{t("Case")}</th><th>{t("Department")}</th><th>{t("Readiness")}</th><th className="relative"><span className="sr-only">{t("Hearing brief")}</span></th></tr></thead><tbody>
@@ -78,7 +105,7 @@ export default async function Overview() {
             ) : <Empty>{t("No hearing is listed in the next 7 days.")}</Empty>}
           </Section>
         </div>
-        <div className="min-w-0 flex-[5_1_400px]">
+        <div className="min-w-0 flex-[5_1_400px] *:h-full">
           <Section title={t("Departments")} aside={<Link href="/reports" className="link">{t("Weekly report")}</Link>}>
             <div className="-mx-3 overflow-x-auto"><table className="table"><thead><tr><th>{t("Department")}</th><th>{t("Pending")}</th><th className="num">{t("Action")}</th><th className="num">{t("Overdue")}</th></tr></thead><tbody>
               {o.depts.map((d) => <tr key={d.id} className="row-link"><td><Link className="cover font-medium" href={`/cases?dept=${d.id}`}>{lang === "hi" ? d.name_hi : d.name}</Link></td><td><span className="flex items-center gap-2.5"><span className="w-5 text-right tabular-nums">{d.pending}</span><span className="w-20"><span className="grow-x block h-2.5 rounded-r bg-bar" style={{ width: `${(d.pending / most) * 100}%` }} /></span></span></td><td className="num">{d.action || "–"}</td><td className={`num ${d.overdue ? "font-bold text-red" : "text-mute"}`}>{d.overdue || "–"}</td></tr>)}
@@ -86,13 +113,18 @@ export default async function Overview() {
           </Section>
         </div>
       </div>
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        <Section title={t("Pending cases by court")}><Bars rows={x.courts.map((c) => ({ label: t(c.court), n: c.n, href: `/cases?court=${encodeURIComponent(c.court)}` }))} /></Section>
+        <Section title={t("How long cases have been pending")} aside={<Link href="/cases?sort=oldest" className="link">{t("Oldest first")}</Link>}><Bars rows={[["Under 6 months", x.ages.a], ["6 to 12 months", x.ages.b], ["1 to 2 years", x.ages.c], ["Over 2 years", x.ages.d]].map(([l, n]) => ({ label: t(l as string), n: n as number }))} /></Section>
+      </div>
     </>
   );
 }
 
 function Horizon({ cases, from, lang, t }: { cases: CaseRow[]; from: string; lang: Lang; t: T }) {
   const days = Array.from({ length: 14 }, (_, i) => addDays(from, i));
-  const color = (c: CaseRow) => ({ red: "bg-red", amber: "bg-amber-mark", plain: "bg-grey-mark" })[READY[c.readiness].tone];
+  const color = (c: CaseRow) => ({ red: "bg-red", amber: "bg-amber-mark", plain: "bg-good" })[READY[c.readiness].tone];
   return (
     <>
       <div className="overflow-x-auto lg:overflow-visible"><ol className="grid min-w-[620px] grid-cols-14 gap-2">
@@ -113,7 +145,7 @@ function Horizon({ cases, from, lang, t }: { cases: CaseRow[]; from: string; lan
           );
         })}
       </ol></div>
-      <ul className="flex flex-wrap gap-x-6 gap-y-1 text-sm text-mute">{[["bg-red", "Compliance overdue"], ["bg-amber-mark", "Reply or compliance pending"], ["bg-grey-mark", "Ready"]].map(([c, l]) => <li key={l} className="flex items-center gap-2"><span className={`size-3 rounded-[3px] ${c}`} />{t(l)}</li>)}</ul>
+      <ul className="flex flex-wrap gap-x-6 gap-y-1 text-sm text-mute">{[["bg-red", "Compliance overdue"], ["bg-amber-mark", "Reply or compliance pending"], ["bg-good", "Ready"]].map(([c, l]) => <li key={l} className="flex items-center gap-2"><span className={`size-3 rounded-[3px] ${c}`} />{t(l)}</li>)}</ul>
     </>
   );
 }

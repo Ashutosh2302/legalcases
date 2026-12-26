@@ -17,8 +17,8 @@ export default async function Brief() {
   const first = o.horizon.filter((c) => c.next_hearing! <= o.soon).sort((a, b) => order[a.readiness] - order[b.readiness] || a.next_hearing!.localeCompare(b.next_hearing!));
   const unlisted = o.overdueList.filter((d) => !first.some((c) => c.id === d.case_id));
   return (
-    <div className="mx-auto flex w-full max-w-[480px] flex-col gap-6">
-      <header><p className="text-mute">{fmt(o.today, lang, "day")}</p><h1 className="mt-1 text-[26px]!">{h.title}</h1><p className="mt-2 text-base text-mute">{h.sub}</p></header>
+    <div className="mx-auto grid w-full max-w-[480px] items-start gap-x-8 gap-y-6 lg:max-w-none lg:grid-cols-[minmax(0,1fr)_400px]">
+      <header className="lg:col-span-2"><p className="text-mute">{fmt(o.today, lang, "day")}</p><h1 className="mt-1 text-[26px]!">{h.title}</h1><p className="mt-2 text-base text-mute">{h.sub}</p></header>
       <section>
         <h2 className="mb-3">{t("Look at these first")}</h2>
         <ul className="card divide-y divide-line">
@@ -27,7 +27,12 @@ export default async function Brief() {
           {!first.length && !unlisted.length && <li className="px-4"><Empty>{t("Nothing needs attention today.")}</Empty></li>}
         </ul>
       </section>
-      <div className="flex flex-wrap gap-2.5"><Link href="/compliance" className="btn btn-main flex-1"><Icon name="check" />{t("Compliance")}</Link><Send text={text} t={t} copy /></div>
+      <section className="card flex flex-col gap-4 p-5 lg:sticky lg:top-6 lg:mt-10">
+        <h2>{t("Morning message")}</h2>
+        <p className="rounded-[10px] bg-accent-bg px-4 py-3.5 whitespace-pre-line max-lg:hidden">{text}</p>
+        <Send text={text} t={t} copy />
+        <Link href="/compliance" className="btn btn-main"><Icon name="check" />{t("Compliance")}</Link>
+      </section>
     </div>
   );
 }

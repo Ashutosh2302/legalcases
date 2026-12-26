@@ -19,8 +19,10 @@ export default async function Settings() {
   const users = await all<User & { dept: string | null; dept_hi: string | null }>("SELECT u.id, u.name, u.name_hi, u.username, u.role, u.designation, u.department_id, u.active, d.name dept, d.name_hi dept_hi FROM users u LEFT JOIN departments d ON d.id = u.department_id ORDER BY u.active DESC, u.id");
   const log = await all<{ id: number; user_name: string; action: string; target: string; created_at: string }>("SELECT * FROM audit ORDER BY id DESC LIMIT 25");
   return (
-    <div className="flex max-w-3xl flex-col gap-7">
+    <div className="flex flex-col gap-7">
       <PageHead title={t("Settings")} />
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+      <div className="flex min-w-0 flex-col gap-6">
       <Section title={t("Rules")}>
         <ActionForm action={saveSettings} submit={t("Save")}>
           <fieldset className="flex flex-col gap-1"><legend className="mb-1 font-semibold">{t("Department officers can see")}</legend>
@@ -32,6 +34,9 @@ export default async function Settings() {
           <label className="field max-w-64">{t("Start reminders this many days before")}<input className="input" type="number" name="reminder_days" min={1} max={30} defaultValue={s.reminder_days} required /></label>
         </ActionForm>
       </Section>
+      {DEMO && <Section title={t("Demonstration")}><p className="text-mute">{t("Loads the sample cases again with dates counted from today. Everything entered or uploaded here is removed, and everyone is signed out.")}</p><ActionButton className="btn self-start" action={resetDemo} confirm={t("Remove everything entered and load the sample cases again?")}>{t("Reset sample data")}</ActionButton></Section>}
+      </div>
+      <div className="flex min-w-0 flex-col gap-6">
       <Section title={t("Users")} aside={
         <Modal small label={t("Add user")} title={t("Add user")}>
           <ActionForm action={addUser} submit={t("Add user")}>
@@ -49,7 +54,8 @@ export default async function Settings() {
       <Section title={t("Recent changes")} sub={t("Who changed what, and when")}>
         {log.length ? <ul className="divide-y divide-line">{log.map((x) => <li key={x.id} className="flex flex-wrap justify-between gap-x-4 py-2.5"><span>{t(x.action)}{x.target && <span className="text-mute"> · {x.target}</span>}</span><span className="text-sm text-mute">{t(x.user_name)}, {fmt(x.created_at, lang)}</span></li>)}</ul> : <p className="text-mute">{t("No change has been made yet.")}</p>}
       </Section>
-      {DEMO && <Section title={t("Demonstration")}><p className="text-mute">{t("Loads the sample cases again with dates counted from today. Everything entered or uploaded here is removed, and everyone is signed out.")}</p><ActionButton className="btn self-start" action={resetDemo} confirm={t("Remove everything entered and load the sample cases again?")}>{t("Reset sample data")}</ActionButton></Section>}
+      </div>
+      </div>
     </div>
   );
 }

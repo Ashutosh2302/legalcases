@@ -2,7 +2,7 @@ import ExcelJS from "exceljs";
 import { currentUser } from "@/lib/auth";
 import { today, toDate } from "@/lib/dates";
 import { REPLIES } from "@/lib/import";
-import { directionsList, listCases, TABS, type Tab } from "@/lib/queries";
+import { directionsList, listCases, STATES, TABS, type Tab } from "@/lib/queries";
 import { CASE_TYPES } from "@/lib/types";
 
 const READINESS = { overdue: "Compliance overdue", reply: "Reply pending", due: "Compliance due soon", ready: "Ready", closed: "Disposed" };
@@ -12,7 +12,7 @@ export async function GET(req: Request) {
   const s = new URL(req.url).searchParams;
   const get = (k: string) => s.get(k) || undefined;
   const tab = get("tab");
-  const { rows } = await listCases(u, { tab: tab === "all" ? undefined : TABS.includes(tab as Tab) ? (tab as Tab) : "pending", q: get("q"), court: get("court"), dept: Number(get("dept")) || undefined, village: get("village"), year: Number(get("year")) || undefined, sort: get("sort"), size: 100000 });
+  const { rows } = await listCases(u, { tab: tab === "all" ? undefined : TABS.includes(tab as Tab) ? (tab as Tab) : "pending", state: STATES.find((x) => x === get("state")), q: get("q"), court: get("court"), dept: Number(get("dept")) || undefined, village: get("village"), year: Number(get("year")) || undefined, sort: get("sort"), size: 100000 });
   const wb = new ExcelJS.Workbook();
   const ws = wb.addWorksheet("Cases", { views: [{ state: "frozen", ySplit: 1 }] });
   ws.columns = [

@@ -14,7 +14,7 @@
   --color-amber: #805300;
   --color-amber-bg: #fbf3df;
   --color-amber-mark: #dda63a;
-  --color-grey-mark: #c4c9ce;
+  --color-good: #008573;
   --color-bar: #8fb5af;
   --font-sans: var(--font-latin), var(--font-hindi), system-ui, sans-serif;
 }
@@ -61,6 +61,8 @@
 @keyframes count { from { transform: translateY(100%); } }
 @keyframes grow-x { from { transform: scaleX(0); } }
 @keyframes grow-y { from { transform: scaleY(0); } }
+@keyframes arc { from { stroke-dasharray: 0 440; } }
+@keyframes slide-in { from { transform: translateX(100%); } }
 @keyframes block-up { from { opacity: 0; transform: translateY(26px); } }
 .rise > * { animation: rise 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
 .rise > :nth-child(2) { animation-delay: 0.07s; }
@@ -69,6 +71,9 @@
 .count { animation: count 0.7s 0.2s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
 .grow-x { transform-origin: left; animation: grow-x 0.7s 0.3s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
 .grow-y { transform-origin: bottom; animation: grow-y 0.45s 0.3s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+.arc { animation: arc 0.8s cubic-bezier(0.3, 0.6, 0.2, 1) backwards; }
+.arc:hover { opacity: 0.85; }
+.drawer { animation: slide-in 0.32s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .plot { animation: fade 0.6s backwards; }
 .block-up { animation: block-up 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
 .card-in { animation: rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }

@@ -137,7 +137,7 @@ export function QuickSearch() {
 }
 
 const CloseDialog = createContext<(() => void) | null>(null);
-export function Modal({ label, icon, main, title, small, children }: { label: string; icon?: IconName; main?: boolean; title: string; small?: boolean; children: React.ReactNode }) {
+export function Modal({ label, icon, main, title, small, drawer, children }: { label: string; icon?: IconName; main?: boolean; title: string; small?: boolean; drawer?: boolean; children: React.ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null);
   const { t } = useT();
   const [open, setOpen] = useState(false);
@@ -148,7 +148,7 @@ export function Modal({ label, icon, main, title, small, children }: { label: st
     <>
       <button type="button" className={small ? "link min-h-11 whitespace-nowrap" : `btn ${main ? "btn-main" : ""}`} onClick={() => setOpen(true)}>{icon && <Icon name={icon} />}{label}</button>
       {open && (
-        <dialog ref={ref} aria-labelledby={id} onClose={() => setOpen(false)} onMouseDown={(e) => { if (e.target === ref.current) close(); }} className="m-auto w-[min(560px,calc(100vw-24px))] rounded-xl p-0 text-left text-ink">
+        <dialog ref={ref} aria-labelledby={id} onClose={() => setOpen(false)} onMouseDown={(e) => { if (e.target === ref.current) close(); }} className={drawer ? "drawer my-0 mr-0 ml-auto h-dvh max-h-none w-[min(560px,100vw)] max-w-none overflow-y-auto bg-white p-0 text-left text-ink shadow-2xl sm:rounded-l-2xl" : "m-auto w-[min(560px,calc(100vw-24px))] rounded-xl p-0 text-left text-ink"}>
           <div className="flex flex-col gap-5 p-6">
             <div className="flex items-start justify-between gap-4"><h2 id={id}>{title}</h2><button type="button" aria-label={t("Close")} onClick={close} className="-mt-2 -mr-2 grid size-11 place-items-center rounded-lg text-mute hover:bg-ground"><Icon name="close" /></button></div>
             <CloseDialog value={close}>{children}</CloseDialog>
@@ -165,7 +165,7 @@ export function FileInput({ accept, onPick }: { accept: string; onPick?: () => v
   return <input className="input" type="file" name="file" accept={accept} required onChange={(e) => { const f = e.target.files?.[0]; e.target.setCustomValidity(f && f.size > 4 * 1024 * 1024 ? t("The file is larger than 4 MB.") : ""); e.target.reportValidity(); onPick?.(); }} />;
 }
 /** Keeps what was typed when the server reports a problem, and closes its dialog when saved. */
-export function ActionForm({ action, submit, children, className = "flex flex-col gap-4", reset }: { action: (s: FormState, f: FormData) => Promise<FormState>; submit: string; children: React.ReactNode; className?: string; reset?: boolean }) {
+export function ActionForm({ action, submit, children, className = "flex flex-col gap-4", reset }: { action: (s: FormState, f: FormData) => Promise<FormState>; submit: string; children: React.ReactNode | ((footer: React.ReactNode) => React.ReactNode); className?: string; reset?: boolean }) {
   const { t } = useT();
   const close = useContext(CloseDialog);
   const form = useRef<HTMLFormElement>(null);
@@ -174,11 +174,15 @@ export function ActionForm({ action, submit, children, className = "flex flex-co
     if (r?.ok) { if (reset) form.current?.reset(); close?.(); }
     return r;
   }, null);
-  return (
-    <form ref={form} className={className} onSubmit={(e) => { e.preventDefault(); const f = new FormData(e.currentTarget); startTransition(() => run(f)); }}>
-      {children}
+  const footer = (
+    <>
       {state?.error && <p role="alert" className="rounded-lg bg-red-bg px-3 py-2.5 font-medium text-red">{t(state.error)}</p>}
       <div className="flex flex-wrap items-center gap-4"><button className="btn btn-main" disabled={busy}>{busy ? t("Saving") : submit}</button>{state?.ok && !close && <span role="status" className="text-mute">{t(state.ok)}</span>}</div>
+    </>
+  );
+  return (
+    <form ref={form} className={className} onSubmit={(e) => { e.preventDefault(); const f = new FormData(e.currentTarget); startTransition(() => run(f)); }}>
+      {typeof children === "function" ? children(footer) : <>{children}{footer}</>}
     </form>
   );
 }

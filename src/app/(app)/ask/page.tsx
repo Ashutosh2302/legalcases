@@ -15,14 +15,11 @@ export default async function AskPage() {
   await requireUser();
   const { t } = await getT();
   if (!aiFeatures()) return (
-    <div className="flex w-full max-w-3xl flex-col gap-7">
+    <div className="flex w-full flex-col gap-7">
       <PageHead title={t("AI features")} sub={t("Planned for the next phase. They are not in use yet.")} />
-      <ul className="card divide-y divide-line px-5 sm:px-6">
+      <ul className="grid gap-6 md:grid-cols-3">
         {PLANNED.map(([icon, title, text]) => (
-          <li key={title} className="flex items-start gap-4 py-5">
-            <Icon name={icon} size={22} className="mt-0.5 text-mute" />
-            <div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-x-3 gap-y-1"><h2 className="text-base font-semibold">{t(title)}</h2><Soon>{t("Coming soon")}</Soon></div><p className="mt-1 text-mute">{t(text)}</p></div>
-          </li>
+          <li key={title} className="card flex flex-col items-start gap-4 p-6"><span className="flex w-full items-start justify-between"><span className="grid size-12 place-items-center rounded-xl bg-accent-bg text-accent"><Icon name={icon} size={24} /></span><Soon>{t("Coming soon")}</Soon></span><span><h2>{t(title)}</h2><p className="mt-1.5 text-mute">{t(text)}</p></span></li>
         ))}
       </ul>
     </div>

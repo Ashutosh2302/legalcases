@@ -1,7 +1,7 @@
 import "server-only";
 import { all, one } from "./db";
 import { scopeOf } from "./auth";
-import { addDays, daysBetween, today } from "./dates";
+import { addDays, addMonths, daysBetween, today } from "./dates";
 import type { AlertRow, CaseRow, Department, DirectionRow, Direction, Doc, EventRow, OfficerRow, Recipient, ReportRow, Risk, User } from "./types";
 
 /**
@@ -35,7 +35,10 @@ const TAB_SQL: Record<Tab, string> = {
   overdue: "overdue_directions > 0",
   disposed: "status = 'disposed'",
 };
-export interface CaseFilter { tab?: Tab; q?: string; court?: string; dept?: number; village?: string; year?: number; sort?: string; page?: number; size?: number }
+export const STATES = ["overdue", "waiting", "ready"] as const;
+export type State = (typeof STATES)[number];
+const STATE_SQL: Record<State, string> = { overdue: "readiness = 'overdue'", waiting: "readiness IN ('reply','due')", ready: "readiness = 'ready'" };
+export interface CaseFilter { state?: State; tab?: Tab; q?: string; court?: string; dept?: number; village?: string; year?: number; sort?: string; page?: number; size?: number }
 
 /** Splits a search into words; each must appear somewhere in the case. */
 function searchSql(q: string, params: Record<string, unknown>) {
@@ -51,6 +54,7 @@ export async function listCases(u: User, f: CaseFilter): Promise<{ rows: CaseRow
   const p: Record<string, unknown> = await base(u);
   const where = [f.tab ? TAB_SQL[f.tab] : "1=1"];
   if (f.q) where.push(...searchSql(f.q, p));
+  if (f.state) where.push(STATE_SQL[f.state]);
   if (f.court) { where.push("court = @court"); p.court = f.court; }
   if (f.dept) { where.push("department_id = @dept"); p.dept = f.dept; }
   if (f.village) { where.push("village = @village"); p.village = f.village; }
@@ -113,6 +117,32 @@ export async function overview(u: User) {
      FROM departments d LEFT JOIN v ON v.department_id = d.id WHERE (@scope IS NULL OR d.id = @scope) GROUP BY d.id ORDER BY pending DESC, d.id`, p),
   directionsList(u, "overdue")]);
   return { ...counts!, open: comp!.open, overdue: comp!.overdue, overdueList, horizon, depts, today: p.today, soon: p.soon };
+}
+
+/** The figures behind the charts on the Overview. */
+export async function insights(u: User) {
+  const p = await base(u), from = addMonths(`${p.today.slice(0, 7)}-01`, -11);
+  const [states, done, courts, ages] = await Promise.all([
+    one<Record<State, number>>(`${VIEW} SELECT ${STATES.map((x) => `COALESCE(SUM(${STATE_SQL[x]}),0) ${x}`).join(", ")} FROM v WHERE status = 'pending'`, p),
+    all<{ month: string; on_time: number; late: number }>(`${VIEW} SELECT substr(x.done_on,1,7) month, SUM(x.done_on <= x.due_on) on_time, SUM(x.done_on > x.due_on) late FROM directions x JOIN v ON v.id = x.case_id WHERE x.status = 'done' AND x.done_on >= @from GROUP BY month`, { ...p, from }),
+    all<{ court: string; n: number }>(`${VIEW} SELECT court, COUNT(*) n FROM v WHERE status = 'pending' GROUP BY court ORDER BY n DESC, court`, p),
+    one<{ a: number; b: number; c: number; d: number }>(`${VIEW} SELECT COALESCE(SUM(filed_on > @m6),0) a, COALESCE(SUM(filed_on <= @m6 AND filed_on > @m12),0) b, COALESCE(SUM(filed_on <= @m12 AND filed_on > @m24),0) c, COALESCE(SUM(filed_on <= @m24),0) d FROM v WHERE status = 'pending'`, { ...p, m6: addMonths(p.today, -6), m12: addMonths(p.today, -12), m24: addMonths(p.today, -24) }),
+  ]);
+  const by = new Map(done.map((m) => [m.month, m]));
+  const months = Array.from({ length: 12 }, (_, i) => { const month = addMonths(from, i).slice(0, 7); return by.get(month) ?? { month, on_time: 0, late: 0 }; });
+  return { states: states!, months, courts, ages: ages! };
+}
+
+/** What the case form can suggest from the cases already here. */
+export async function caseHints(u: User) {
+  const p = await base(u);
+  const [villages, officers, advocates, s] = await Promise.all([
+    all<{ x: string }>(`${VIEW} SELECT DISTINCT village x FROM v WHERE village <> '' ORDER BY x`, p),
+    all<{ department_id: number; officer: string }>(`${VIEW} SELECT department_id, officer FROM v WHERE officer <> '' GROUP BY department_id, officer ORDER BY COUNT(*) DESC`, p),
+    all<{ court: string; advocate: string }>(`${VIEW} SELECT court, advocate FROM v WHERE advocate <> '' GROUP BY court, advocate ORDER BY COUNT(*) DESC`, p),
+    settings(),
+  ]);
+  return { villages: villages.map((r) => r.x), officers: officers.map((r) => ({ ...r })), advocates: advocates.map((r) => ({ ...r })), reminder_days: s.reminder_days };
 }
 
 export async function directionsList(u: User, which: "overdue" | "open" | "done", since?: string): Promise<DirectionRow[]> {

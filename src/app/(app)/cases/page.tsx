@@ -5,7 +5,7 @@ import { Empty, Icon, PageHead, Ready } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
 import { fmt } from "@/lib/dates";
 import { getT } from "@/lib/lang";
-import { departments, filterOptions, listCases, TABS, tabCounts, type Tab } from "@/lib/queries";
+import { departments, filterOptions, listCases, STATES, TABS, tabCounts, type Tab } from "@/lib/queries";
 
 export const metadata: Metadata = { title: "Case register" };
 const LABEL: Record<Tab, string> = { pending: "All pending", week: "This week", action: "Action needed", overdue: "Compliance overdue", disposed: "Disposed" };
@@ -19,13 +19,13 @@ export default async function Register({ searchParams }: { searchParams: Promise
   const every = s.tab === "all";
   const tab = every ? undefined : TABS.includes(s.tab as Tab) ? (s.tab as Tab) : "pending";
   const page = Math.max(1, Math.floor(Number(s.page)) || 1);
-  const f = { tab, q: s.q, court: s.court, dept: Number(s.dept) || undefined, village: s.village, year: Number(s.year) || undefined, sort: s.sort };
+  const f = { state: STATES.find((x) => x === s.state), tab, q: s.q, court: s.court, dept: Number(s.dept) || undefined, village: s.village, year: Number(s.year) || undefined, sort: s.sort };
   const { rows, total } = await listCases(u, { ...f, page, size: SIZE });
   const counts = await tabCounts(u);
   const opt = await filterOptions(u);
   const href = (change: Record<string, string | undefined>) => {
     const p = new URLSearchParams();
-    for (const [k, v] of Object.entries({ tab: s.tab, q: s.q, court: s.court, dept: s.dept, village: s.village, year: s.year, sort: s.sort, ...change })) if (v) p.set(k, v);
+    for (const [k, v] of Object.entries({ tab: s.tab, q: s.q, state: s.state, court: s.court, dept: s.dept, village: s.village, year: s.year, sort: s.sort, ...change })) if (v) p.set(k, v);
     return `?${p}`;
   };
   const sel = (name: string, label: string, value: string | undefined, first: string, items: [string, string][]) => (
@@ -41,9 +41,10 @@ export default async function Register({ searchParams }: { searchParams: Promise
       <nav aria-label={t("Case groups")} className="flex flex-wrap gap-2">
         {TABS.map((x) => <Link key={x} href={href({ tab: x, page: undefined })} scroll={false} aria-current={x === tab ? "page" : undefined} className={`btn ${x === tab ? "btn-main" : ""}`}>{t(LABEL[x])}<span className="font-medium opacity-85">{counts[x]}</span></Link>)}
       </nav>
-      <AutoForm className="grid grid-cols-2 gap-3.5 md:grid-cols-3 xl:grid-cols-6">
+      <AutoForm className="grid grid-cols-2 gap-3.5 md:grid-cols-3 xl:grid-cols-7">
         {s.tab && <input type="hidden" name="tab" value={s.tab} />}
-        <label className="field max-md:col-span-2">{t("Search")}<SearchBox q={s.q} label={t("Any word")} /></label>
+        <label className="field">{t("Search")}<SearchBox q={s.q} label={t("Any word")} /></label>
+        {sel("state", "Readiness", s.state, "Any", [["overdue", t("Compliance overdue")], ["waiting", t("Reply or compliance pending")], ["ready", t("Ready")]])}
         {sel("court", "Court", s.court, "All courts", opt.courts.map((x) => [x, t(x)]))}
         {sel("dept", "Department", s.dept, "All departments", (await departments()).map((d) => [String(d.id), lang === "hi" ? d.name_hi : d.name]))}
         {sel("village", "Village", s.village, "All villages", opt.villages.map((x) => [x, x]))}
