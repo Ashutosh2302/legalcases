@@ -136,12 +136,12 @@ export function Modal({ label, icon, main, title, small, children }: { label: st
   );
 }
 
-/** Keeps what was typed when the server reports a problem, and closes its dialog when saved. */
 /** Larger files are stopped here, because the server refuses them before the form is read. */
 export function FileInput({ accept, onPick }: { accept: string; onPick?: () => void }) {
   const { t } = useT();
   return <input className="input" type="file" name="file" accept={accept} required onChange={(e) => { const f = e.target.files?.[0]; e.target.setCustomValidity(f && f.size > 4 * 1024 * 1024 ? t("The file is larger than 4 MB.") : ""); e.target.reportValidity(); onPick?.(); }} />;
 }
+/** Keeps what was typed when the server reports a problem, and closes its dialog when saved. */
 export function ActionForm({ action, submit, children, className = "flex flex-col gap-4", reset }: { action: (s: FormState, f: FormData) => Promise<FormState>; submit: string; children: React.ReactNode; className?: string; reset?: boolean }) {
   const { t } = useT();
   const close = useContext(CloseDialog);
@@ -162,6 +162,41 @@ export function ActionForm({ action, submit, children, className = "flex flex-co
 export function ActionButton({ action, confirm: ask, children, className = "btn" }: { action: () => Promise<unknown>; confirm?: string; children: React.ReactNode; className?: string }) {
   const [busy, go] = useTransition();
   return <button type="button" className={className} disabled={busy} onClick={() => { if (!ask || window.confirm(ask)) go(async () => { await action(); }); }}>{children}</button>;
+}
+/** Fetches an Excel file and says where it went, because a browser may hold a download without showing it. */
+export function Download({ href, className = "btn", children }: { href: string; className?: string; children: React.ReactNode }) {
+  const { t } = useT();
+  const [busy, go] = useTransition();
+  const [done, setDone] = useState<{ file?: string } | null>(null);
+  const start = async () => {
+    setDone(null);
+    try {
+      const r = await fetch(href);
+      if (!r.ok || !r.headers.get("content-type")?.includes("spreadsheet")) throw new Error(String(r.status));
+      const file = r.headers.get("content-disposition")?.match(/filename="([^"]+)"/)?.[1] ?? "cases.xlsx";
+      const url = URL.createObjectURL(await r.blob());
+      Object.assign(document.createElement("a"), { href: url, download: file }).click();
+      setTimeout(() => URL.revokeObjectURL(url), 60_000);
+      setDone({ file });
+    } catch { setDone({}); }
+  };
+  return (
+    <>
+      <a className={className} href={href} aria-disabled={busy} onClick={(e) => { e.preventDefault(); if (!busy) go(start); }}><Icon name="download" />{busy ? t("Preparing") : children}</a>
+      <span role="status" className="absolute">
+        {done && (
+          <span className="fixed right-4 bottom-4 z-50 flex w-[min(400px,calc(100vw-32px))] items-start gap-3 rounded-xl border border-line2 bg-white p-4 text-left shadow-lg print:hidden">
+            <Icon name={done.file ? "check" : "warn"} className={`mt-0.5 shrink-0 ${done.file ? "text-accent" : "text-red"}`} />
+            <span className="min-w-0 flex-1">
+              <b className="block font-semibold break-words">{done.file ?? t("The file could not be prepared")}</b>
+              <span className="text-mute">{t(done.file ? "Look in your Downloads folder. If the browser asks, choose Save or Keep." : "Check the internet connection, sign in again and try once more.")}</span>
+            </span>
+            <button type="button" aria-label={t("Close")} onClick={() => setDone(null)} className="-mt-2.5 -mr-2.5 grid size-11 shrink-0 place-items-center rounded-lg text-mute hover:bg-ground"><Icon name="close" /></button>
+          </span>
+        )}
+      </span>
+    </>
+  );
 }
 export function RunReminders({ action }: { action: () => Promise<FormState> }) {
   const { t } = useT();

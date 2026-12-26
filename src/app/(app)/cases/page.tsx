@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { AutoForm } from "@/components/client";
+import { AutoForm, Download } from "@/components/client";
 import { Empty, Icon, PageHead, Ready } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
 import { fmt } from "@/lib/dates";
@@ -34,7 +34,7 @@ export default async function Register({ searchParams }: { searchParams: Promise
   return (
     <>
       <PageHead title={t("Case register")} sub={t("Every case in which the Dabra administration is a party.")}>
-        <a className="btn" href={`/api/export${href({ page: undefined })}`}><Icon name="download" />{t("Export to Excel")}</a>
+        <Download href={`/api/export${href({ page: undefined })}`}>{t("Export to Excel")}</Download>
         {u.role === "admin" && <Link className="btn" href="/cases/import"><Icon name="upload" />{t("Import from Excel")}</Link>}
         {u.role === "admin" && <Link className="btn btn-main" href="/cases/new"><Icon name="plus" />{t("Add case")}</Link>}
       </PageHead>

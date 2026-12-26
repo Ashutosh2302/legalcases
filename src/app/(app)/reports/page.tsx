@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PrintButton } from "@/components/client";
+import { Download, PrintButton } from "@/components/client";
 import { OfficerTable } from "@/components/officer-table";
-import { Empty, Icon } from "@/components/ui";
+import { Empty } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
 import { addDays, daysBetween, fmt } from "@/lib/dates";
 import { DEMO } from "@/lib/db";
@@ -25,7 +25,7 @@ export default async function Reports({ searchParams }: { searchParams: Promise<
     <>
       <div className="no-print flex flex-wrap items-center justify-between gap-3">
         <nav aria-label={t("Report period")} className="flex gap-2"><Link href="/reports" aria-current={month ? undefined : "page"} className={`btn ${month ? "" : "btn-main"}`}>{t("Weekly")}</Link><Link href="/reports?period=month" aria-current={month ? "page" : undefined} className={`btn ${month ? "btn-main" : ""}`}>{t("Monthly")}</Link></nav>
-        <div className="flex flex-wrap gap-2.5"><a className="btn" href="/api/export?tab=pending"><Icon name="download" />{t("Export to Excel")}</a><PrintButton /></div>
+        <div className="flex flex-wrap gap-2.5"><Download href="/api/export?tab=pending">{t("Export to Excel")}</Download><PrintButton /></div>
       </div>
       <article className="card mx-auto flex w-full max-w-[860px] flex-col gap-8 p-6 sm:p-12 print:max-w-none print:gap-5 print:text-[10pt]">
         <header className="flex flex-wrap items-end justify-between gap-3 border-b border-ink pb-4"><div><p className="font-semibold text-accent">{t(month ? "Monthly review" : "Weekly review")} · {fmt(o.today, lang, "long")}</p><h1 className="mt-1 text-[26px]!">{t("Court cases, Dabra Tehsil")}</h1></div>{DEMO && <span className="text-mute">{t("Sample data")}</span>}</header>
