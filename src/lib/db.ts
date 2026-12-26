@@ -79,7 +79,9 @@ async function open(): Promise<Client> {
   const c = createClient(url ? { url, authToken: process.env.TURSO_AUTH_TOKEN } : { url: `file:${path.join(/* turbopackIgnore: true */ DATA_DIR, "ccms.db")}` });
   // The settings table does not exist in a new database.
   const version = await c.execute("SELECT value FROM settings WHERE key = 'schema'").then((r) => r.rows[0]?.value, () => null);
-  if (version === VERSION) return c;
+  const used = async () => (await c.execute("SELECT 1 FROM users UNION ALL SELECT 1 FROM cases LIMIT 1")).rows.length > 0;
+  // Demo mode may be turned on after the tables were made, so an empty database is still filled then.
+  if (version === VERSION && (!DEMO || (await used()))) return c;
   await c.executeMultiple(SCHEMA);
   // Databases made before the morning summary existed get its column here.
   if (!(await c.execute("SELECT 1 FROM pragma_table_info('recipients') WHERE name = 'digest'")).rows.length) await c.execute("ALTER TABLE recipients ADD COLUMN digest INTEGER NOT NULL DEFAULT 0");
@@ -87,7 +89,6 @@ async function open(): Promise<Client> {
     ...DEPARTMENTS.map((args) => ({ sql: "INSERT OR IGNORE INTO departments (name, name_hi) VALUES (?, ?)", args })),
     ...[["officer_scope", "own"], ["reminder_days", "7"], ["message_lang", "hi"]].map((args) => ({ sql: "INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)", args })),
   ], "write");
-  const used = async () => (await c.execute("SELECT 1 FROM users UNION ALL SELECT 1 FROM cases LIMIT 1")).rows.length > 0;
   // Only an empty database is ever filled with sample cases. Two servers starting together cannot both fill it.
   if (DEMO && !(await used())) {
     const deps = (await c.execute("SELECT id, name FROM departments")).rows as unknown as { id: number; name: string }[];
