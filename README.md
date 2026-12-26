@@ -20,12 +20,12 @@ The sample cases are fictional, with dates counted from the day they are loaded.
 ## A ten-minute walk through
 
 1. **Overview.** Three orders are past their date. Press Review 3 late orders: they open in a side drawer, and `WP/8862` already carries the officer's report. The charts below come from the same cases; click a line to open them.
-2. **Ask for report** on `WP/20417`. Keep the date, add a note, send. The row now shows when the report is due.
-3. **The answer.** Choose Send or record answer. Send the message from your own WhatsApp or email, then enter what the officer replied and the completion date. The Overview shows it at once, also in a second window left open.
+2. **Ask for report** on `WP/20417`. The message is ready. Press Send on WhatsApp: it opens your own WhatsApp with the text filled in, and the request is recorded. The order now shows it is waiting for a reply.
+3. **Record reply.** Enter what the officer said. Choose Still in progress and a date, or Work is finished, which closes the order and takes it off the late list. The Overview shows it at once, also in a second window left open.
 4. **Back to the drawer.** The answer sits under the order. This is the moment to pause on.
 5. **Compliance.** The record of each officer: pending, overdue, and how many were completed on time.
 6. **`CONC/1184`, Hearing brief.** One page with the position, the directions, the history and the papers to carry. Print it and hand it over.
-7. **Alerts.** Prepare today's messages, and press Send to pass one on from your own WhatsApp or email. They are in Hindi, with one morning summary for the SDM.
+7. **Alerts.** Prepare today's messages, and press Send to pass one on from your own WhatsApp or email. They are in Hindi unless Settings says English, with one morning summary for the SDM.
 8. **Case register, Import from Excel.** Show the template. The tehsil's own register can be in the system the same day it is typed in.
 9. **Reports.** Print the weekly review. Switch to Hindi at any point.
 
@@ -60,7 +60,7 @@ The SDM sees everything, asks for reports and gives instructions. The administra
 
 Until a service is connected, messages are kept on the Alerts page, and Send opens each one in your own WhatsApp or email. Set `SMS_WEBHOOK_URL`, `EMAIL_WEBHOOK_URL` or `WHATSAPP_WEBHOOK_URL`. The app sends each one `POST {"to", "message"}`. SMS in India needs a registered sender and approved templates (DLT); WhatsApp needs a business account.
 
-Messages are in Hindi or English (Settings). Directions stay in the language they were entered in. People marked "Send the morning message every day" also get one summary.
+The morning alerts are in Hindi or English (Settings); a message you send yourself is in the language on screen. An order stays in the language it was typed in, and its message follows it. People marked "Send the morning message every day" also get one summary.
 
 On Vercel, reminders are prepared once a day between 7 and 8 am. Elsewhere, once a day after `REMINDERS_HOUR` while the app is running. To use an outside scheduler, set `CRON_SECRET` and call `POST /api/cron/reminders` with `Authorization: Bearer <secret>`.
 

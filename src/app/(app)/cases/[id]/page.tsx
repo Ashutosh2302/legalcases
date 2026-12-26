@@ -8,7 +8,6 @@ import { addDirections, addDocument, addInstruction, closeCase, completeDirectio
 import { aiFeatures } from "@/lib/ai";
 import { requireUser } from "@/lib/auth";
 import { daysBetween, fmt, today } from "@/lib/dates";
-import { DEMO } from "@/lib/db";
 import { getT } from "@/lib/lang";
 import { getCaseFile, reportsByDirection, riskOf } from "@/lib/queries";
 import { CASE_TYPES, DOC_KINDS } from "@/lib/types";
@@ -96,14 +95,14 @@ export default async function CasePage({ params }: Props) {
                   const n = daysBetween(T, d.due_on);
                   return (
                     <li key={d.id} className="flex flex-wrap items-start gap-x-5 gap-y-2 py-4 first:pt-1 last:pb-0">
-                      <div className="flex-[1_1_320px]"><p className={`font-medium ${d.status === "done" ? "text-mute" : ""}`}>{d.text}</p><p className="mt-0.5 text-sm text-mute">{t(d.responsible)} · {d.status === "done" ? t("Completed {d}", { d: fmt(d.done_on, lang) }) : t("Due {d}", { d: fmt(d.due_on, lang) })}{d.done_note ? `. ${d.done_note}` : ""}{d.document_id && <> · <Link className="link" href={`/papers/${d.document_id}?page=${d.page ?? 1}`}>{t("Order, page {n}", { n: d.page ?? 1 })}</Link></>}</p></div>
+                      <div className="flex-[1_1_320px]"><p className={`font-medium ${d.status === "done" ? "text-mute" : ""}`}>{t(d.text)}</p><p className="mt-0.5 text-sm text-mute">{t(d.responsible)} · {d.status === "done" ? t("Completed {d}", { d: fmt(d.done_on, lang) }) : t("Due {d}", { d: fmt(d.due_on, lang) })}{d.done_note ? `. ${t(d.done_note)}` : ""}{d.document_id && <> · <Link className="link" href={`/papers/${d.document_id}?page=${d.page ?? 1}`}>{t("Order, page {n}", { n: d.page ?? 1 })}</Link></>}</p></div>
                       <div className="flex flex-wrap items-center gap-x-4">
                         {d.status === "done" ? <Chip tone="plain">{t("Done")}</Chip> : n < 0 ? <Chip tone="red">{late(-n, t)}</Chip> : <Chip tone={n <= 7 ? "amber" : "plain"} icon="clock">{away(n, t)}</Chip>}
-                        {d.status === "open" && <ReportStep u={u} r={reports.get(d.id)} direction={d} t={t} lang={lang} />}
-                        {admin && d.status === "open" && (
+                        {d.status === "open" && <ReportStep u={u} r={reports.get(d.id)} direction={{ ...d, case_no: c.case_no, department_id: c.department_id }} t={t} lang={lang} />}
+                        {admin && d.status === "open" && !(reports.get(d.id) && !reports.get(d.id)!.answered_on) && (
                           <Modal small label={t("Mark done")} title={t("Mark as completed")}>
                             <ActionForm action={completeDirection.bind(null, d.id)} submit={t("Mark as completed")}>
-                              <p>{d.text}</p>
+                              <p>{t(d.text)}</p>
                               <label className="field">{t("Completed on")}<input className="input" type="date" name="done_on" defaultValue={T} max={T} required /></label>
                               <label className="field">{t("How it was completed")}<textarea className="input" name="note" rows={3} required placeholder={t("Order or dispatch number")} /></label>
                             </ActionForm>
@@ -143,8 +142,8 @@ export default async function CasePage({ params }: Props) {
             <Ask caseId={c.id} examples={[c.case_type === "CONC" ? t("Within how many days was the name to be restored?") : t("What did the court direct?"), t("When is the next hearing?")]} />
           </Section></div>}
           {u.role !== "officer" && open && (
-            <div className="no-print"><Section title={t(u.role === "sdm" || DEMO ? "Give an instruction" : "Add an office note")}>
-              <ActionForm action={addInstruction.bind(null, c.id)} submit={t("Add to case history")} reset><textarea className="input" name="text" rows={3} aria-label={t("Instruction")} placeholder={t("For example: complete this before the hearing and report to me.")} required /></ActionForm>
+            <div className="no-print"><Section title={t(u.role === "sdm" ? "Give an instruction" : "Add a note")}>
+              <ActionForm action={addInstruction.bind(null, c.id)} submit={t("Save note")} reset><textarea className="input" name="text" rows={3} aria-label={t("Note")} placeholder={t("For example: bring the original record to the next hearing.")} required /></ActionForm>
             </Section></div>
           )}
           <Section title={t("Case details")}>

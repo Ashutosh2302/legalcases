@@ -1,5 +1,8 @@
+import { SAMPLE_HI } from "./sample-hi";
+
 /** Hindi for every piece of interface text. The English text is the key. */
 export const HI: Record<string, string> = {
+  ...SAMPLE_HI,
   // menu and frame
   "Court Case Monitoring": "न्यायालय प्रकरण निगरानी", "Dabra Tehsil": "तहसील डबरा", "Court cases, Dabra Tehsil": "न्यायालय प्रकरण, तहसील डबरा",
   Menu: "मेनू", Overview: "मुख्य पृष्ठ", "Case register": "प्रकरण पंजी", "Hearing calendar": "सुनवाई कैलेंडर", Compliance: "अनुपालन", Alerts: "सूचनाएँ", Reports: "रिपोर्ट", "Ask the files": "फ़ाइल से पूछें", Settings: "सेटिंग",
@@ -279,4 +282,32 @@ export const HI: Record<string, string> = {
   "The officer answers with a completion date, and it stays on record.": "अधिकारी पूर्ण होने की तिथि के साथ उत्तर देते हैं, और वह रिकॉर्ड में रहता है।",
   "Go to court prepared": "तैयारी के साथ न्यायालय जाएँ",
   "A one-page brief for every hearing, ready to print.": "हर सुनवाई के लिए एक पृष्ठ का सार, प्रिंट के लिए तैयार।",
+  "Reply needed by": "उत्तर इस तिथि तक चाहिए",
+  "Message to {name}": "{name} के लिए संदेश",
+  "Send on WhatsApp": "व्हाट्सऐप पर भेजें",
+  "Ask {name} for a report": "{name} से रिपोर्ट माँगें",
+  "The request was not saved. Check the connection and press again.": "अनुरोध सहेजा नहीं गया। इंटरनेट जाँचें और फिर दबाएँ।",
+  "What did the officer say?": "अधिकारी ने क्या बताया?",
+  "Is the work finished?": "क्या काम पूरा हो गया?",
+  "Still in progress": "काम चल रहा है",
+  "Work is finished": "काम पूरा हो गया",
+  "Will be completed by (optional)": "कब तक पूरा होगा (वैकल्पिक)",
+  "Save reply": "उत्तर सहेजें",
+  "Record reply": "उत्तर दर्ज करें",
+  "Reply from {name}": "{name} का उत्तर",
+  "Send again": "फिर भेजें",
+  "Send the request again": "अनुरोध फिर भेजें",
+  "Waiting for a reply, due {d}": "उत्तर की प्रतीक्षा, तिथि {d}",
+  "No reply yet. It was due {d}": "अभी तक उत्तर नहीं आया। तिथि {d} थी",
+  "Write what the officer said, in 3 to 1,000 characters.": "अधिकारी ने क्या बताया, 3 से 1,000 अक्षरों में लिखें।",
+  "Write the note in 3 to 1,000 characters.": "टिप्पणी 3 से 1,000 अक्षरों में लिखें।",
+  "Added to the case history.": "प्रकरण इतिहास में जोड़ा गया।",
+  "Add a note": "टिप्पणी जोड़ें",
+  "Save note": "टिप्पणी सहेजें",
+  "For example: bring the original record to the next hearing.": "उदाहरण: अगली सुनवाई में मूल अभिलेख लाएँ।",
+  "See all court orders": "सभी आदेश देखें",
+  "Overdue order": "विलंबित आदेश",
+  "Not sent yet": "अभी भेजा नहीं",
+  "Press Send to pass a message on from your own WhatsApp or email. Nothing goes out by itself until a messaging service is connected.": "संदेश अपने व्हाट्सऐप या ईमेल से भेजने के लिए भेजें दबाएँ। संदेश सेवा जुड़ने तक कुछ भी अपने आप नहीं जाता।",
+  "Language of morning alerts": "सुबह की सूचनाओं की भाषा",
 };

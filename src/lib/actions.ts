@@ -14,6 +14,7 @@ import { departments, getCase, getDocument, getReport } from "./queries";
 import { notifyReportAsked, ranToday, runReminders } from "./reminders";
 import { readRegister, type RowError } from "./import";
 import { aiFeatures } from "./ai";
+import { sentence } from "./message";
 import { resetStatements } from "./seed";
 import { CASE_TYPES, COURTS, DOC_KINDS, STAGES } from "./types";
 
@@ -185,11 +186,11 @@ export async function addInstruction(caseId: number, _: FormState, f: FormData):
   const c = await getCase(u, caseId);
   const text = str(f, "text");
   if (!c) return { error: "This case was not found." };
-  if (text.length < 3 || text.length > 1000) return { error: "Write the instruction in 3 to 1,000 characters." };
-  await save([event(caseId, u.id, "instruction", u.role === "sdm" || DEMO ? "Instruction from the SDM" : "Office note", text)]);
+  if (text.length < 3 || text.length > 1000) return { error: "Write the note in 3 to 1,000 characters." };
+  await save([event(caseId, u.id, "instruction", u.role === "sdm" ? "Instruction from the SDM" : "Office note", text)]);
   await audit(u, "Added instruction", c.case_no);
   refresh();
-  return { ok: "Instruction added to the case history." };
+  return { ok: "Added to the case history." };
 }
 
 // ---------------------------------------------------------------- papers
@@ -294,13 +295,19 @@ export async function answerReport(id: number, _: FormState, f: FormData): Promi
   const r = await getReport(u, id);
   if (!r || (u.role === "officer" && u.department_id !== r.department_id)) return { error: "This request was not found." };
   if (r.answered_on) return { error: "This report has already been given." };
-  const answer = str(f, "answer"), expected = str(f, "expected_on");
-  if (answer.length < 5 || answer.length > 1000) return { error: "Write the report in 5 to 1,000 characters." };
-  if (!isIsoDate(expected) || expected < today()) return { error: "Enter the date by which it will be completed." };
+  const answer = str(f, "answer"), expected = str(f, "expected_on"), on = str(f, "done_on");
+  // The office may record that the work is finished, which closes the order as well.
+  const done = str(f, "done") === "1" && u.role === "admin";
+  if (answer.length < 3 || answer.length > 1000) return { error: "Write what the officer said, in 3 to 1,000 characters." };
+  if (done && (!isIsoDate(on) || on > today())) return { error: "Enter the date it was completed. It cannot be in the future." };
+  if (!done && (expected || u.role === "officer") && (!isIsoDate(expected) || expected < today())) return { error: "Enter the date by which it will be completed." };
+  const by = !done && expected ? expected : null;
   await save([
-    { sql: "UPDATE report_requests SET answer=@answer, expected_on=@expected, answered_by=@by, answered_on=@on WHERE id=@id AND answered_on IS NULL", args: { id, answer, expected, by: u.role === "officer" ? u.name : r.responsible, on: today() } },
-    event(r.case_id, u.id, "report", "Report from the department", `${answer} Expected to be completed by ${fmt(expected, "en", "long")}.`),
+    { sql: "UPDATE report_requests SET answer=@answer, expected_on=@by, answered_by=@who, answered_on=@today WHERE id=@id AND answered_on IS NULL", args: { id, answer, by, who: u.role === "officer" ? u.name : r.responsible, today: today() } },
+    event(r.case_id, u.id, "report", "Report from the department", by ? `${sentence(answer)} Expected to be completed by ${fmt(by, "en", "long")}.` : answer),
+    ...(done ? [{ sql: "UPDATE directions SET status='done', done_on=@on, done_note=@note WHERE id=@d AND status='open'", args: { d: r.direction_id, on, note: answer.slice(0, 500) } }, event(r.case_id, u.id, "done", "Direction completed", r.text, null, on)] : []),
   ]);
+  if (done) await audit(u, "Completed direction", r.case_no);
   await audit(u, "Gave report", r.case_no);
   refresh();
   return { ok: "Report saved." };

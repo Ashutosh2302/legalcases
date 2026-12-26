@@ -22,7 +22,7 @@ export default async function Brief() {
       <section>
         <h2 className="mb-3">{t("Look at these first")}</h2>
         <ul className="card divide-y divide-line">
-          {unlisted.map((d) => <li key={`d${d.id}`}><Link href={`/cases/${d.case_id}`} className="grid grid-cols-[44px_minmax(0,1fr)] gap-3.5 px-4 py-3.5"><Icon name="warn" className="mt-1 text-red" /><span className="flex flex-col items-start gap-1"><b className="text-base font-semibold">{d.case_no}</b><span className="text-sm text-mute">{d.text}</span><Ready value="overdue" t={t} /></span></Link></li>)}
+          {unlisted.map((d) => <li key={`d${d.id}`}><Link href={`/cases/${d.case_id}`} className="grid grid-cols-[44px_minmax(0,1fr)] gap-3.5 px-4 py-3.5"><Icon name="warn" className="mt-1 text-red" /><span className="flex flex-col items-start gap-1"><b className="text-base font-semibold">{d.case_no}</b><span className="text-sm text-mute">{t(d.text)}</span><Ready value="overdue" t={t} /></span></Link></li>)}
           {first.map((c) => <li key={c.id}><Link href={`/cases/${c.id}`} className="grid grid-cols-[44px_minmax(0,1fr)] gap-3.5 px-4 py-3.5"><span className="text-[13px] leading-tight text-mute"><b className="block text-[22px] font-semibold text-ink">{Number(c.next_hearing!.slice(8))}</b>{fmt(c.next_hearing, lang, "mon")}</span><span className="flex flex-col items-start gap-1"><b className="text-base font-semibold">{c.case_no}</b><span className="text-sm text-mute">{lang === "hi" ? c.dept_name_hi : c.dept_name} · {t(c.court)}</span><Ready value={c.readiness} t={t} /></span></Link></li>)}
           {!first.length && !unlisted.length && <li className="px-4"><Empty>{t("Nothing needs attention today.")}</Empty></li>}
         </ul>
@@ -31,7 +31,7 @@ export default async function Brief() {
         <h2>{t("Morning message")}</h2>
         <p className="rounded-[10px] bg-accent-bg px-4 py-3.5 whitespace-pre-line max-lg:hidden">{text}</p>
         <Send text={text} t={t} copy />
-        <Link href="/compliance" className="btn btn-main"><Icon name="check" />{t("Compliance")}</Link>
+        <Link href="/compliance" className="btn btn-main"><Icon name="check" />{t("See all court orders")}</Link>
       </section>
     </div>
   );

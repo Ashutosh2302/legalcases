@@ -137,21 +137,29 @@ export function QuickSearch() {
 }
 
 const CloseDialog = createContext<(() => void) | null>(null);
+/** Inside a side drawer a step opens in place, so one window never covers another. */
+const InDrawer = createContext(false);
 export function Modal({ label, icon, main, title, small, drawer, children }: { label: string; icon?: IconName; main?: boolean; title: string; small?: boolean; drawer?: boolean; children: React.ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null);
   const { t } = useT();
   const [open, setOpen] = useState(false);
-  const id = useId();
-  useEffect(() => { if (open) ref.current?.showModal(); }, [open]);
-  const close = () => { ref.current?.close(); };
+  const id = useId(), inline = useContext(InDrawer), typed = useRef(false);
+  useEffect(() => { if (open) { typed.current = false; ref.current?.showModal(); } }, [open]);
+  const close = () => { if (inline) setOpen(false); else ref.current?.close(); };
   return (
     <>
-      <button type="button" className={small ? "link min-h-11 whitespace-nowrap" : `btn ${main ? "btn-main" : ""}`} onClick={() => setOpen(true)}>{icon && <Icon name={icon} />}{label}</button>
-      {open && (
-        <dialog ref={ref} aria-labelledby={id} onClose={() => setOpen(false)} onMouseDown={(e) => { if (e.target === ref.current) close(); }} className={drawer ? "drawer my-0 mr-0 ml-auto h-dvh max-h-none w-[min(560px,100vw)] max-w-none overflow-y-auto bg-white p-0 text-left text-ink shadow-2xl sm:rounded-l-2xl" : "m-auto w-[min(560px,calc(100vw-24px))] rounded-xl p-0 text-left text-ink"}>
+      <button type="button" className={small ? "link min-h-11 whitespace-nowrap" : `btn ${main ? "btn-main" : ""}`} aria-expanded={inline ? open : undefined} onClick={() => setOpen(inline ? !open : true)}>{icon && <Icon name={icon} />}{label}</button>
+      {open && inline && (
+        <section aria-labelledby={id} className="rise-in order-last flex w-full flex-col gap-4 rounded-xl border border-line2 bg-white p-4 shadow-sm">
+          <div className="flex items-start justify-between gap-4"><h3 id={id} className="font-semibold">{title}</h3><button type="button" aria-label={t("Close")} onClick={close} className="-mt-2.5 -mr-2 grid size-11 shrink-0 place-items-center rounded-lg text-mute hover:bg-ground"><Icon name="close" /></button></div>
+          <CloseDialog value={close}>{children}</CloseDialog>
+        </section>
+      )}
+      {open && !inline && (
+        <dialog ref={ref} onInput={() => { typed.current = true; }} aria-labelledby={id} onClose={() => setOpen(false)} onMouseDown={(e) => { if (e.target === ref.current && !typed.current) close(); }} className={drawer ? "drawer my-0 mr-0 ml-auto h-dvh max-h-none w-[min(560px,100vw)] max-w-none overflow-y-auto bg-white p-0 text-left text-ink shadow-2xl sm:rounded-l-2xl" : "m-auto w-[min(560px,calc(100vw-24px))] rounded-xl p-0 text-left text-ink"}>
           <div className="flex flex-col gap-5 p-6">
             <div className="flex items-start justify-between gap-4"><h2 id={id}>{title}</h2><button type="button" aria-label={t("Close")} onClick={close} className="-mt-2 -mr-2 grid size-11 place-items-center rounded-lg text-mute hover:bg-ground"><Icon name="close" /></button></div>
-            <CloseDialog value={close}>{children}</CloseDialog>
+            <InDrawer value={!!drawer}><CloseDialog value={close}>{children}</CloseDialog></InDrawer>
           </div>
         </dialog>
       )}

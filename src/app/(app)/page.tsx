@@ -51,10 +51,10 @@ export default async function Overview() {
                 {o.overdueList.map((d) => (
                   <li key={d.id} className="flex flex-col items-start gap-2 py-5 first:pt-0">
                     <Chip tone="red">{late(daysBetween(d.due_on, o.today), t)}</Chip>
-                    <p className="text-base font-semibold">{d.text}</p>
+                    <p className="text-base font-semibold">{t(d.text)}</p>
                     <p className="text-sm text-mute"><Link href={`/cases/${d.case_id}`} className="link">{d.case_no}</Link> · {lang === "hi" ? d.dept_name_hi : d.dept_name} · {t(d.responsible)}<span className="block">{d.next_hearing ? t("Next hearing {d}", { d: fmt(d.next_hearing, lang, "day") }) : t("Was due {d}", { d: fmt(d.due_on, lang, "long") })}</span></p>
                     <ReportAnswer r={reports.get(d.id)} t={t} lang={lang} />
-                    <ReportStep u={u} r={reports.get(d.id)} direction={d} t={t} lang={lang} />
+                    <ReportStep drawer u={u} r={reports.get(d.id)} direction={d} t={t} lang={lang} />
                   </li>
                 ))}
               </ul>
@@ -65,7 +65,7 @@ export default async function Overview() {
 
       {asked.length > 0 && (
         <Section title={t("The SDM has asked for a report")}>
-          <ul className="divide-y divide-line">{asked.map((r) => <li key={r.id} className="flex flex-wrap items-center gap-x-6 gap-y-1 py-3 first:pt-1 last:pb-0"><Link href={`/cases/${r.case_id}`} className="link w-36">{r.case_no}</Link><span className="flex-[1_1_300px]"><span className="block font-medium">{r.text}</span><span className="text-sm text-mute">{t("Report due {d}", { d: fmt(r.due_on, lang, "long") })}</span></span><ReportStep u={u} r={r} direction={{ id: r.direction_id, text: r.text, responsible: r.responsible }} t={t} lang={lang} /></li>)}</ul>
+          <ul className="divide-y divide-line">{asked.map((r) => <li key={r.id} className="flex flex-wrap items-center gap-x-6 gap-y-1 py-3 first:pt-1 last:pb-0"><Link href={`/cases/${r.case_id}`} className="link w-36">{r.case_no}</Link><span className="flex-[1_1_300px]"><span className="block font-medium">{t(r.text)}</span><span className="text-sm text-mute">{t("Report due {d}", { d: fmt(r.due_on, lang, "long") })}</span></span><ReportStep u={u} r={r} direction={{ id: r.direction_id, text: r.text, responsible: r.responsible, case_no: r.case_no, department_id: r.department_id }} t={t} lang={lang} /></li>)}</ul>
         </Section>
       )}
 

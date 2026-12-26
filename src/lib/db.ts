@@ -1,6 +1,7 @@
 import { createClient, type Client, type InValue } from "@libsql/client";
 import fs from "node:fs";
 import path from "node:path";
+import { SAMPLE_ORDERS } from "./sample-hi";
 import { OFFICE, SAMPLES, sampleCases } from "./seed";
 
 const DATA_DIR = path.resolve(/* turbopackIgnore: true */ process.cwd(), process.env.DATA_DIR || "./data");
@@ -50,7 +51,7 @@ CREATE TABLE IF NOT EXISTS recipients (
   whatsapp INTEGER NOT NULL DEFAULT 0, escalation INTEGER NOT NULL DEFAULT 0, digest INTEGER NOT NULL DEFAULT 0, active INTEGER NOT NULL DEFAULT 1);
 CREATE TABLE IF NOT EXISTS alerts (
   id INTEGER PRIMARY KEY, dedupe TEXT NOT NULL UNIQUE, case_id INTEGER REFERENCES cases(id) ON DELETE CASCADE, kind TEXT NOT NULL,
-  channel TEXT NOT NULL, recipient_id INTEGER REFERENCES recipients(id) ON DELETE SET NULL, recipient TEXT NOT NULL, message TEXT NOT NULL,
+  channel TEXT NOT NULL, recipient_id INTEGER REFERENCES recipients(id) ON DELETE SET NULL, recipient TEXT NOT NULL, message TEXT NOT NULL, message_en TEXT, message_hi TEXT,
   for_date TEXT NOT NULL, status TEXT NOT NULL, created_at TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS files (name TEXT PRIMARY KEY, data BLOB NOT NULL);
 CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
@@ -66,7 +67,9 @@ function sampleCorrections() {
     ["report_requests", "case_id", ["answered_by"]], ["alerts", "case_id", ["message"]],
   ] as [string, string, string[]][]).map(([table, id, columns]) => `UPDATE ${table} SET ${columns.map((x) => `${x} = ${fix(x)}`).join(", ")} WHERE ${id} <= ${SAMPLES}`)
     .concat(`UPDATE document_pages SET text = ${fix("text")} WHERE document_id IN (SELECT id FROM documents WHERE case_id <= ${SAMPLES} AND stored_name IS NULL)`,
-      `UPDATE alerts SET message = ${fix("message")} WHERE kind = 'digest'`);
+      `UPDATE alerts SET message = ${fix("message")} WHERE kind = 'digest'`,
+      // Hindi messages once carried the sample order in English.
+      ...Object.entries(SAMPLE_ORDERS).map(([en, hi]) => `UPDATE alerts SET message = REPLACE(message, '${en}.', '${hi}।') WHERE case_id <= ${SAMPLES} AND message GLOB '*[ऀ-ॿ]*'`));
 }
 
 const DEPARTMENTS: [string, string][] = [
@@ -76,7 +79,7 @@ const DEPARTMENTS: [string, string][] = [
 ];
 
 /** Raise this when SCHEMA changes, so a running installation is brought up to date once. */
-const VERSION = "4";
+const VERSION = "5";
 export interface Stmt { sql: string; args?: Record<string, unknown> | unknown[] }
 
 const g = globalThis as unknown as { __ccmsDb?: Promise<Client> };
@@ -97,6 +100,8 @@ async function open(): Promise<Client> {
   await c.executeMultiple(SCHEMA);
   // Databases made before the morning summary existed get its column here.
   if (!(await c.execute("SELECT 1 FROM pragma_table_info('recipients') WHERE name = 'digest'")).rows.length) await c.execute("ALTER TABLE recipients ADD COLUMN digest INTEGER NOT NULL DEFAULT 0");
+  // Messages prepared before both languages were kept have only the one that was chosen.
+  for (const x of ["message_en", "message_hi"]) if (!(await c.execute(`SELECT 1 FROM pragma_table_info('alerts') WHERE name = '${x}'`)).rows.length) await c.execute(`ALTER TABLE alerts ADD COLUMN ${x} TEXT`);
   // The demonstration once had three accounts to choose from; the full-access one now stands for the whole office.
   if (DEMO) await c.execute({ sql: "UPDATE users SET name = ?, name_hi = ?, designation = ? WHERE username = 'admin' AND name = 'Reader, SDM Court'", args: OFFICE });
   if (DEMO) await c.batch(sampleCorrections(), "write");

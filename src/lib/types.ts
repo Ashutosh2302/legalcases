@@ -15,14 +15,14 @@ export interface Direction {
   id: number; case_id: number; text: string; responsible: string; due_on: string; status: "open" | "done"; done_on: string | null; done_note: string | null;
   document_id: number | null; page: number | null;
 }
-export interface DirectionRow extends Direction { case_no: string; dept_name: string; dept_name_hi: string; petitioner: string; respondent: string; next_hearing: string | null; case_type: string }
+export interface DirectionRow extends Direction { case_no: string; department_id: number; dept_name: string; dept_name_hi: string; petitioner: string; respondent: string; next_hearing: string | null; case_type: string }
 /** The latest report the SDM asked for on a direction, and the officer's answer. */
 export interface ReportRow { id: number; case_id: number; direction_id: number; note: string; asked_by: string; asked_on: string; due_on: string; answer: string | null; expected_on: string | null; answered_by: string | null; answered_on: string | null; case_no: string; department_id: number; text: string; responsible: string }
 export interface OfficerRow { responsible: string; open: number; overdue: number; oldest: string | null; done: number; on_time: number }
 export interface Doc { id: number; case_id: number; kind: string; title: string; doc_date: string; file_name: string | null; stored_name: string | null; mime: string | null; page_count: number }
 export interface EventRow { id: number; case_id: number; date: string; kind: string; title: string; detail: string; document_id: number | null; user_name: string | null; page_count: number | null; doc_title: string | null }
 export interface Recipient { id: number; name: string; designation: string; phone: string; email: string; department_id: number | null; sms: number; email_on: number; whatsapp: number; escalation: number; digest: number; active: number; dept_name: string | null; dept_name_hi: string | null }
-export interface AlertRow { id: number; case_id: number | null; case_no: string | null; kind: string; channel: string; recipient: string; message: string; for_date: string; status: string; created_at: string }
+export interface AlertRow { id: number; case_id: number | null; case_no: string | null; kind: string; channel: string; recipient: string; message: string; message_en: string | null; message_hi: string | null; for_date: string; status: string; created_at: string }
 
 export const CASE_TYPES: Record<string, string> = {
   WP: "Writ petition", WA: "Writ appeal", CONC: "Contempt petition", RCSA: "Civil suit", SA: "Second appeal",

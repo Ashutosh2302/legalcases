@@ -148,7 +148,7 @@ export async function caseHints(u: User) {
 export async function directionsList(u: User, which: "overdue" | "open" | "done", since?: string): Promise<DirectionRow[]> {
   const cond = which === "overdue" ? "x.status='open' AND x.due_on < @today" : which === "open" ? "x.status='open'" : "x.status='done' AND x.done_on >= @since";
   const p = { ...(await base(u)), since: since ?? "0000" };
-  return all<DirectionRow>(`${VIEW} SELECT x.*, v.case_no, v.dept_name, v.dept_name_hi, v.petitioner, v.respondent, v.next_hearing, v.case_type FROM directions x JOIN v ON v.id = x.case_id WHERE ${cond} ORDER BY ${which === "done" ? "x.done_on DESC" : "x.due_on"}, x.id`, p);
+  return all<DirectionRow>(`${VIEW} SELECT x.*, v.case_no, v.department_id, v.dept_name, v.dept_name_hi, v.petitioner, v.respondent, v.next_hearing, v.case_type FROM directions x JOIN v ON v.id = x.case_id WHERE ${cond} ORDER BY ${which === "done" ? "x.done_on DESC" : "x.due_on"}, x.id`, p);
 }
 /** The latest report request on each open direction, by direction. */
 export async function reportsByDirection(u: User): Promise<Map<number, ReportRow>> {
@@ -183,7 +183,7 @@ export async function activity(u: User, from: string) {
 
 export const recipients = () => all<Recipient>("SELECT r.*, d.name dept_name, d.name_hi dept_name_hi FROM recipients r LEFT JOIN departments d ON d.id = r.department_id WHERE r.active = 1 ORDER BY r.escalation DESC, r.id");
 export const recentAlerts = async (u: User) =>
-  all<AlertRow>(`${VIEW} SELECT MAX(a.id) id, a.case_id, v.case_no, a.kind, GROUP_CONCAT(a.channel) channel, a.recipient, a.message, a.for_date,
+  all<AlertRow>(`${VIEW} SELECT MAX(a.id) id, a.case_id, v.case_no, a.kind, GROUP_CONCAT(a.channel) channel, a.recipient, a.message, a.message_en, a.message_hi, a.for_date,
       CASE WHEN SUM(a.status = 'failed') THEN 'failed' WHEN SUM(a.status <> 'sent') = 0 THEN 'sent' ELSE 'recorded' END status, MAX(a.created_at) created_at
     FROM alerts a LEFT JOIN v ON v.id = a.case_id WHERE (a.case_id IS NULL AND @scope IS NULL) OR v.id IS NOT NULL
     GROUP BY a.for_date, a.case_id, a.kind, a.recipient, a.message

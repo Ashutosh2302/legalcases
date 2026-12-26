@@ -20,7 +20,8 @@ export default async function Alerts() {
   const { lang, t } = await getT();
   const admin = u.role === "admin";
   const byMessage = new Map<string, { a: AlertRow; to: string[]; names: string[]; failed: boolean }>();
-  for (const a of await recentAlerts(u)) {
+  for (const x of await recentAlerts(u)) {
+    const a = { ...x, message: (lang === "hi" ? x.message_hi : x.message_en) ?? x.message };
     const key = `${a.for_date}|${a.message}`, to = `${t(a.recipient)} (${a.channel.split(",").map((c) => t(CH[c])).join(", ")})`;
     const g = byMessage.get(key);
     if (g) { g.to.push(to); g.names.push(a.recipient); g.failed ||= a.status === "failed"; } else byMessage.set(key, { a, to: [to], names: [a.recipient], failed: a.status === "failed" });
@@ -31,7 +32,7 @@ export default async function Alerts() {
   return (
     <>
       <PageHead title={t("Alerts")} sub={t("Reminders start {n} days before each hearing and repeat every morning until the date.", { n: (await settings()).reminder_days })}>{admin && <RunReminders action={sendRemindersNow} />}</PageHead>
-      {none && u.role !== "officer" && <p className="rounded-lg bg-accent-bg px-4 py-3">{t("Messages are prepared every morning. Press Send to pass one on from your own WhatsApp or email. They go out by themselves once an SMS, email or WhatsApp service is connected.")}</p>}
+      {none && u.role !== "officer" && <p className="rounded-lg bg-accent-bg px-4 py-3">{t("Press Send to pass a message on from your own WhatsApp or email. Nothing goes out by itself until a messaging service is connected.")}</p>}
       <div className="flex flex-wrap items-start gap-6">
         <div className="flex min-w-0 flex-[3_1_540px] flex-col gap-6">
           <Section title={t("Messages")}>
@@ -40,7 +41,7 @@ export default async function Alerts() {
                 {rows.map(({ a, to, names, failed }) => (
                   <li key={a.id} className="flex flex-wrap items-start gap-x-5 gap-y-1.5 py-3.5 first:pt-1">
                     <div className="flex-[1_1_320px]"><p className={a.kind === "digest" ? "line-clamp-3 whitespace-pre-line" : ""}>{a.message}</p><p className="mt-0.5 text-sm text-mute">{to.join(", ")} · {fmt(a.for_date, lang)}{a.case_id && a.case_no && <> · <Link className="link" href={`/cases/${a.case_id}`}>{t("Open case")}</Link></>}</p></div>
-                    <span className="flex flex-wrap items-center gap-x-4 sm:flex-col sm:items-end"><Chip tone={failed ? "red" : a.kind === "overdue" ? "red" : "plain"} icon={failed ? "warn" : a.kind === "overdue" ? "warn" : a.status === "sent" ? "check" : "doc"}>{failed ? t("Not delivered") : a.kind === "digest" ? t("Morning message") : a.kind === "ask" ? t("Report asked") : a.kind === "overdue" ? t("Escalated") : a.status === "sent" ? t("Sent") : t("Ready")}</Chip>
+                    <span className="flex flex-wrap items-center gap-x-4 sm:flex-col sm:items-end"><Chip tone={failed ? "red" : a.kind === "overdue" ? "red" : "plain"} icon={failed ? "warn" : a.kind === "overdue" ? "warn" : a.status === "sent" ? "check" : "doc"}>{failed ? t("Not delivered") : a.kind === "digest" ? t("Morning message") : a.kind === "ask" ? t("Report asked") : a.kind === "overdue" ? t("Overdue order") : a.status === "sent" ? t("Sent") : t("Not sent yet")}</Chip>
                       {u.role !== "officer" && a.status !== "sent" && (
                         <Modal small label={t("Send")} title={t("Send this message")}>
                           <p className="max-h-60 overflow-auto rounded-lg bg-accent-bg px-4 py-3 whitespace-pre-line">{a.message}</p>

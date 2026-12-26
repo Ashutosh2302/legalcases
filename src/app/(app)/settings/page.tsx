@@ -28,7 +28,7 @@ export default async function Settings() {
           <fieldset className="flex flex-col gap-1"><legend className="mb-1 font-semibold">{t("Department officers can see")}</legend>
             {[["own", "Only their own department's cases"], ["all", "Cases of every department"]].map(([v, l]) => <label key={v} className="flex min-h-11 items-center gap-3"><input type="radio" name="officer_scope" value={v} defaultChecked={s.officer_scope === v} className="size-5 accent-accent" />{t(l)}</label>)}
           </fieldset>
-          <fieldset className="flex flex-col gap-1"><legend className="mb-1 font-semibold">{t("Language of messages")}</legend>
+          <fieldset className="flex flex-col gap-1"><legend className="mb-1 font-semibold">{t("Language of morning alerts")}</legend>
             {[["hi", "Hindi"], ["en", "English"]].map(([v, l]) => <label key={v} className="flex min-h-11 items-center gap-3"><input type="radio" name="message_lang" value={v} defaultChecked={s.message_lang === v} className="size-5 accent-accent" />{t(l)}</label>)}
           </fieldset>
           <label className="field max-w-64">{t("Start reminders this many days before")}<input className="input" type="number" name="reminder_days" min={1} max={30} defaultValue={s.reminder_days} required /></label>
