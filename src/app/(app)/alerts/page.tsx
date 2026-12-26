@@ -1,0 +1,67 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { ActionButton, CopyButton, Modal, RunReminders } from "@/components/client";
+import { RecipientForm } from "@/components/recipient-form";
+import { Chip, Empty, PageHead, Section } from "@/components/ui";
+import { removeRecipient, sendRemindersNow } from "@/lib/actions";
+import { requireUser } from "@/lib/auth";
+import { fmt } from "@/lib/dates";
+import { digest } from "@/lib/digest";
+import { getT } from "@/lib/lang";
+import { departments, recentAlerts, recipients, settings } from "@/lib/queries";
+import { gatewaysReady } from "@/lib/reminders";
+import type { AlertRow } from "@/lib/types";
+
+export const metadata: Metadata = { title: "Alerts" };
+const CH: Record<string, string> = { sms: "SMS", email: "Email", whatsapp: "WhatsApp" };
+export default async function Alerts() {
+  const u = await requireUser();
+  const { lang, t } = await getT();
+  const admin = u.role === "admin";
+  const byMessage = new Map<string, { a: AlertRow; to: string[]; failed: boolean }>();
+  for (const a of await recentAlerts(u)) {
+    const key = `${a.for_date}|${a.message}`, to = `${t(a.recipient)} (${a.channel.split(",").map((c) => t(CH[c])).join(", ")})`;
+    const g = byMessage.get(key);
+    if (g) { g.to.push(to); g.failed ||= a.status === "failed"; } else byMessage.set(key, { a, to: [to], failed: a.status === "failed" });
+  }
+  const rows = [...byMessage.values()], people = u.role === "officer" ? [] : await recipients(), depts = await departments();
+  const ready = gatewaysReady(), none = !ready.sms && !ready.email && !ready.whatsapp;
+  const d = await digest(u, lang);
+  return (
+    <>
+      <PageHead title={t("Alerts")} sub={t("Reminders start {n} days before each hearing and repeat every morning until the date.", { n: (await settings()).reminder_days })}>{admin && <RunReminders action={sendRemindersNow} />}</PageHead>
+      {none && <p className="rounded-lg bg-amber-bg px-4 py-3 font-medium text-amber">{t("Messages are recorded here but not sent, because no SMS, email or WhatsApp service is connected yet.")}</p>}
+      <div className="flex flex-wrap items-start gap-6">
+        <div className="flex min-w-0 flex-[3_1_540px] flex-col gap-6">
+          <Section title={t("Messages")}>
+            {rows.length ? (
+              <ul className="max-h-[640px] divide-y divide-line overflow-auto" tabIndex={0} aria-label={t("Messages")}>
+                {rows.map(({ a, to, failed }) => (
+                  <li key={a.id} className="flex flex-wrap items-start gap-x-5 gap-y-1.5 py-3.5 first:pt-1">
+                    <div className="flex-[1_1_320px]"><p className={a.kind === "digest" ? "line-clamp-3 whitespace-pre-line" : ""}>{a.message}</p><p className="mt-0.5 text-sm text-mute">{to.join(", ")} · {fmt(a.for_date, lang)}{a.case_id && a.case_no && <> · <Link className="link" href={`/cases/${a.case_id}`}>{t("Open case")}</Link></>}</p></div>
+                    <Chip tone={failed ? "red" : a.kind === "overdue" ? "red" : "plain"} icon={failed ? "warn" : a.kind === "overdue" ? "warn" : a.status === "sent" ? "check" : "doc"}>{failed ? t("Not delivered") : a.kind === "digest" ? t("Morning message") : a.kind === "ask" ? t("Report asked") : a.kind === "overdue" ? t("Escalated") : a.status === "sent" ? t("Sent") : t("Recorded")}</Chip>
+                  </li>
+                ))}
+              </ul>
+            ) : <Empty>{t("No message has been prepared yet.")}</Empty>}
+          </Section>
+        </div>
+        <div className="flex min-w-0 flex-[2_1_360px] flex-col gap-6">
+          <Section title={t("Morning message")} sub={t("For WhatsApp")} aside={<CopyButton text={d.text} />}><p className="rounded-[10px] bg-accent-bg px-4 py-3.5 whitespace-pre-line">{d.text}</p></Section>
+          {u.role !== "officer" && (
+            <Section title={t("Who receives alerts")} aside={admin ? <Modal small label={t("Add person")} title={t("Add person")}><RecipientForm depts={depts} t={t} lang={lang} /></Modal> : undefined}>
+              <ul className="divide-y divide-line">
+                {people.map((p) => (
+                  <li key={p.id} className="flex items-center justify-between gap-3 py-2.5">
+                    <div className="min-w-0"><p className="font-medium">{t(p.name)}</p><p className="text-sm text-mute">{p.escalation ? t("Overdue orders only") : p.department_id ? (lang === "hi" ? p.dept_name_hi : p.dept_name) : t("All departments")} · {p.digest ? `${t("Morning message")} · ` : ""}{[p.sms && t("SMS"), p.email_on && t("Email"), p.whatsapp && t("WhatsApp")].filter(Boolean).join(", ")}</p></div>
+                    {admin && <div className="flex gap-4"><Modal small label={t("Edit")} title={p.name}><RecipientForm r={p} depts={depts} t={t} lang={lang} /></Modal><ActionButton className="min-h-11 font-semibold text-mute hover:text-red" confirm={t("Stop sending alerts to {name}?", { name: p.name })} action={removeRecipient.bind(null, p.id)}>{t("Remove")}</ActionButton></div>}
+                  </li>
+                ))}
+              </ul>
+            </Section>
+          )}
+        </div>
+      </div>
+    </>
+  );
+}

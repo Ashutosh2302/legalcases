@@ -1,0 +1,85 @@
+# Court Case Monitoring, Dabra Tehsil
+
+Case register, hearing reminders, compliance tracking and reports for the SDM office. English and Hindi. Built with Next.js for both the screens and the server; data is kept in one SQLite file.
+
+## Run the demonstration
+
+Needs Node.js 22 or later.
+
+```bash
+npm install
+cp .env.example .env.local   # skip if .env.local already exists
+npm run build
+npm start
+```
+
+Open http://localhost:3000 and choose SDM, Administrator or Department officer. Use `npm run dev` instead while changing code.
+
+The sample cases are fictional, with dates counted from the day they are loaded. **On the morning of the presentation**, sign in as Administrator and use Settings > Reset sample data. Then run `sh samples/make-sample.sh` to date the sample order to yesterday.
+
+## A ten-minute walk through
+
+1. **SDM, Overview.** Three orders are past their date. `WP/8862` already carries the officer's report and a completion date.
+2. **Ask for report** on `WP/20417`. Keep the date, add a note, send. The row now shows when the report is due.
+3. **Department officer.** Sign out and open the officer's view. Only Nagar Palika cases are there. Choose Give report, write two lines and a completion date.
+4. **SDM again.** The answer sits under the order. This is the moment to pause on.
+5. **Compliance.** The record of each officer: pending, overdue, and how many were completed on time.
+6. **`CONC/1184`, Hearing brief.** One page with the position, the directions, the history and the papers to carry. Print it and hand it over.
+7. **Alerts**, as Administrator. Prepare today's messages. They are in Hindi, with one morning summary for the SDM.
+8. **Case register, Import from Excel.** Show the template. The tehsil's own register can be in the system the same day it is typed in.
+9. **Reports.** Print the weekly review. Switch to Hindi at any point.
+
+To show how an order is added: as Administrator open `WP/22051`, Add document, choose `samples/sample-court-order.pdf` with yesterday's date. Then use Add direction to enter "Carry out a fresh demarcation of Khasra 12/6", due in 15 days, page 1 of the order.
+
+## Put the demonstration online (Vercel and Turso)
+
+1. Create a Turso database in Mumbai and connect it to the Vercel project, so `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` are set.
+2. In the Vercel project set `DEMO_MODE=true` and `CRON_SECRET` to a long random text.
+3. Deploy with `npx vercel --prod`. The first visit creates the tables and loads the sample cases.
+
+Anyone with the link can open the demonstration, so keep real cases out of it. Uploads are limited to 4 MB. Vercel's free plan is for personal or non-commercial use; check its terms before relying on it for business.
+
+## Use with real cases
+
+1. In `.env.local` set `DEMO_MODE=false` and point `DATA_DIR` at a new, empty folder on an encrypted disk that is backed up (or use a new Turso database). Cases and uploaded papers are both kept in the database.
+2. Create the first administrator:
+
+   ```bash
+   ADMIN_PASSWORD='at least 10 characters' npm run admin:create -- username "Full name"
+   ```
+3. Serve it over HTTPS on a server the department approves. Run one copy of the app, since the database is a single file.
+4. Add users and alert recipients in the app.
+5. Bring in the present register with Case register > Import from Excel. The file is checked row by row, and nothing is saved until every row is correct. Cases already in the register are not changed.
+
+### Who can do what
+
+The SDM sees everything, asks for reports and gives instructions. The administrator adds and changes cases. A department officer views their own department's cases and can answer a report request; the answer is added to the history and does not change the case itself.
+
+### Messages
+
+Until a service is connected, messages are recorded on the Alerts page and not sent. Set `SMS_WEBHOOK_URL`, `EMAIL_WEBHOOK_URL` or `WHATSAPP_WEBHOOK_URL`. The app sends each one `POST {"to", "message"}`. SMS in India needs a registered sender and approved templates (DLT); WhatsApp needs a business account.
+
+Messages are in Hindi or English (Settings). Directions stay in the language they were entered in. People marked "Send the morning message every day" also get one summary.
+
+On Vercel, reminders are prepared once a day between 7 and 8 am. Elsewhere, once a day after `REMINDERS_HOUR` while the app is running. To use an outside scheduler, set `CRON_SECRET` and call `POST /api/cron/reminders` with `Authorization: Bearer <secret>`.
+
+### AI features (coming soon)
+
+Ask the case, smart order reading and reading scanned orders are a later phase. The app lists them as "Coming soon" and no case paper leaves the server.
+
+The code has an early version of the first two, switched off. `AI_FEATURES=true` turns on keyword search and rule-based order reading. Adding `ANTHROPIC_API_KEY` as well makes Claude write the answers and read directions; **case papers are then sent to Anthropic**, and the model used (`claude-opus-5-6`) needs 30-day data retention. Get the department's approval first. The version that uses the key has not been tested.
+
+## Limits
+
+- Directions are entered by hand from the order. Scanned and photographed orders are stored but not read.
+- Reminder calls, a map and automatic import from court websites are not built.
+- Case text appears in the language it was entered in; labels change with the language.
+
+## Commands
+
+| Command | Use |
+| --- | --- |
+| `npm run dev` | Development server |
+| `npm run build`, `npm start` | Production |
+| `npm run typecheck` | Type check |
+| `npm run admin:create` | First administrator |

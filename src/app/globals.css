@@ -1,0 +1,79 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ground: #fafaf9;
+  --color-line: #e9e9e6;
+  --color-line2: #d9dad7;
+  --color-ink: #22262b;
+  --color-mute: #5e656e;
+  --color-accent: #256d66;
+  --color-accent-dark: #1b534e;
+  --color-accent-bg: #edf4f2;
+  --color-red: #b3261e;
+  --color-red-bg: #fcefed;
+  --color-amber: #805300;
+  --color-amber-bg: #fbf3df;
+  --color-amber-mark: #dda63a;
+  --color-grey-mark: #c4c9ce;
+  --color-bar: #8fb5af;
+  --font-sans: var(--font-latin), var(--font-hindi), system-ui, sans-serif;
+}
+
+@layer base {
+  body { background: var(--color-ground); color: var(--color-ink); font-family: var(--font-sans); font-size: 15px; line-height: 1.5; }
+  html:lang(hi) body { line-height: 1.65; }
+  h1 { font-size: 28px; line-height: 1.3; font-weight: 600; letter-spacing: -0.015em; text-wrap: balance; }
+  html:lang(hi) h1 { line-height: 1.45; letter-spacing: 0; }
+  h2 { font-size: 18px; line-height: 1.4; font-weight: 600; }
+  a, button, input, select, textarea, summary { outline-offset: 2px; }
+  :focus-visible { outline: 2px solid var(--color-accent); }
+  button:not(:disabled), summary { cursor: pointer; }
+  dialog::backdrop { background: rgb(34 38 43 / 0.35); }
+}
+
+@layer components {
+  .card { background: #fff; border: 1px solid var(--color-line); border-radius: 10px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid var(--color-line2); background: #fff; font-weight: 600; white-space: nowrap; transition: background-color 0.15s, border-color 0.15s; }
+  .btn:hover { background: var(--color-ground); border-color: #bfc2bf; }
+  .btn:disabled { opacity: 0.55; }
+  .btn-main { background: var(--color-accent); border-color: var(--color-accent); color: #fff; }
+  .btn-main:hover { background: var(--color-accent-dark); border-color: var(--color-accent-dark); }
+  .link { color: var(--color-accent); font-weight: 600; }
+  .link:hover { color: var(--color-accent-dark); text-decoration: underline; text-underline-offset: 3px; }
+  .field { display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600; color: var(--color-mute); min-width: 0; }
+  .input { width: 100%; min-height: 44px; padding: 9px 12px; border: 1px solid var(--color-line2); border-radius: 8px; background: #fff; color: var(--color-ink); font-size: 15px; font-weight: 500; }
+  .input::placeholder { color: #6a717a; font-weight: 400; }
+  .table { width: 100%; border-collapse: separate; border-spacing: 0; }
+  .table th { text-align: left; padding: 10px 12px; font-size: 13px; font-weight: 600; color: var(--color-mute); border-bottom: 1px solid var(--color-line2); white-space: nowrap; }
+  .table td { padding: 13px 12px; border-bottom: 1px solid var(--color-line); vertical-align: middle; }
+  .table tbody tr:last-child td { border-bottom: 0; }
+  .table .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .row-link { position: relative; }
+  .row-link:hover td { background: #fbfbfa; }
+  .row-link a.cover::after { content: ""; position: absolute; inset: 0; }
+}
+
+@media print {
+  @page { size: A4; margin: 14mm; }
+  .no-print { display: none !important; }
+  body { background: #fff; font-size: 11pt; }
+  .card { border: 0; padding: 0 !important; }
+  main { padding: 0 !important; }
+  tr, h2 { break-inside: avoid; }
+  article td { padding-top: 5px !important; padding-bottom: 5px !important; }
+  article h2 { font-size: 13pt; }
+  h2 { break-after: avoid; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
+
+/* Dropdown arrow with room around it */
+select.input {
+  appearance: none;
+  padding-right: 34px;
+  text-overflow: ellipsis;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%235E656E' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 11px center;
+}
