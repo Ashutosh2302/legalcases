@@ -33,9 +33,10 @@ To show how an order is added: as Administrator open `WP/22051`, Add document, c
 
 ## Put the demonstration online (Vercel and Turso)
 
-1. Create a Turso database in Mumbai and connect it to the Vercel project, so `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` are set.
-2. In the Vercel project set `DEMO_MODE=true` and `CRON_SECRET` to a long random text.
-3. Deploy with `npx vercel --prod`. The first visit creates the tables and loads the sample cases.
+1. In Vercel, import this repository. Before deploying, add two environment variables: `DEMO_MODE` with the value `true`, and `CRON_SECRET` with a long random text.
+2. Deploy. The app shows an error until the database is connected.
+3. In the project's Storage tab, add Turso (free plan, Mumbai region) and connect it to the project. Check that `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` now appear under environment variables, with exactly these names.
+4. Redeploy. The first visit creates the tables and loads the sample cases.
 
 Anyone with the link can open the demonstration, so keep real cases out of it. Uploads are limited to 4 MB. Vercel's free plan is for personal or non-commercial use; check its terms before relying on it for business.
 
