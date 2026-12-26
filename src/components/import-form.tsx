@@ -24,7 +24,7 @@ export function ImportForm() {
         {!!s?.errors?.length && (
           <div className="rounded-lg border border-line2">
             <p className="border-b border-line bg-red-bg px-4 py-2.5 font-semibold text-red">{t(s.total === 1 ? "1 problem to correct. Nothing was saved." : "{n} problems to correct. Nothing was saved.", { n: s.total ?? 0 })}</p>
-            <ul className="max-h-80 divide-y divide-line overflow-auto" tabIndex={0} aria-label={t("Problems in the file")}>{s.errors.map((e, i) => <li key={i} className="grid grid-cols-[72px_minmax(0,1fr)] gap-3 px-4 py-2"><span className="text-mute">{t("Row {n}", { n: e.row })}</span><span>{t(e.message)}{e.value && <b className="font-semibold">{`: ${t(e.value)}`}</b>}</span></li>)}</ul>
+            <ul className="max-h-80 divide-y divide-line overflow-auto" tabIndex={0} aria-label={t("Problems in the file")}>{s.errors.map((e, i) => <li key={i} className="grid grid-cols-[4.5rem_minmax(0,1fr)] gap-3 px-4 py-2"><span className="text-mute">{t("Row {n}", { n: e.row })}</span><span>{t(e.message)}{e.value && <b className="font-semibold">{`: ${t(e.value)}`}</b>}</span></li>)}</ul>
           </div>
         )}
         {ready && <p className="flex items-start gap-2.5 rounded-lg bg-accent-bg px-4 py-3 font-medium"><Icon name="check" className="mt-0.5 text-accent" /><span>{t(s.ready === 1 ? "1 new case is ready to import." : "{n} new cases are ready to import.", { n: s.ready! })}{!!s.known && ` ${t(s.known === 1 ? "1 case is already in the register and will not change." : "{n} cases are already in the register and will not change.", { n: s.known })}`}</span></p>}

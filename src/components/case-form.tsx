@@ -37,7 +37,7 @@ export function CaseForm({ action, c, depts, hints, today }: { action: (s: FormS
   );
   const group = (icon: IconName, title: string, sub: string, children: React.ReactNode) => (
     <fieldset className="card min-w-0 p-5 sm:p-6"><legend className="sr-only">{t(title)}</legend>
-      <div className="mb-5 flex items-center gap-3.5" aria-hidden="true"><span className="grid size-10 shrink-0 place-items-center rounded-[10px] bg-accent-bg text-accent"><Icon name={icon} /></span><span><span className="block text-lg leading-snug font-semibold">{t(title)}</span><span className="block text-sm text-mute">{t(sub)}</span></span></div>
+      <div className="mb-5 flex items-center gap-3.5" aria-hidden="true"><span className="grid size-10 shrink-0 place-items-center rounded-[0.625rem] bg-accent-bg text-accent"><Icon name={icon} /></span><span><span className="block text-lg leading-snug font-semibold">{t(title)}</span><span className="block text-sm text-mute">{t(sub)}</span></span></div>
       <div className="grid gap-x-5 gap-y-4 sm:grid-cols-2">{children}</div>
     </fieldset>
   );
@@ -49,7 +49,7 @@ export function CaseForm({ action, c, depts, hints, today }: { action: (s: FormS
   return (
     <ActionForm action={action} submit={c ? t("Save changes") : t("Add case")} className="block">
       {(footer) => (
-        <div ref={box} onChange={read} className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_380px]">
+        <div ref={box} onChange={read} className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_21.25rem] xl:grid-cols-[minmax(0,1fr)_23.75rem]">
           <div className="flex min-w-0 flex-col gap-6">
             {group("doc", "Case", "As written on the notice or petition", <>
               {text("case_no", "Case number", { required: true, hint: "WP/12345/2026" })}
@@ -92,7 +92,7 @@ export function CaseForm({ action, c, depts, hints, today }: { action: (s: FormS
               {!c && <div><div className="h-1.5 overflow-hidden rounded-full bg-line"><div className="h-full rounded-full bg-good transition-[width] duration-300" style={{ width: `${((NEEDED.length - left) / NEEDED.length) * 100}%` }} /></div><p className="mt-1.5 text-sm text-mute" aria-live="polite">{left ? t(left === 1 ? "1 required detail left" : "{n} required details left", { n: left }) : t("All required details are filled in.")}</p></div>}
               <div className="flex flex-col gap-3 [&_button]:w-full [&>div]:w-full">{footer}</div>
             </section>
-            {!c && <Link href="/cases/import" className="card lift flex items-center gap-3.5 p-4"><span className="grid size-10 shrink-0 place-items-center rounded-[10px] bg-accent-bg text-accent"><Icon name="upload" /></span><span className="flex-1"><span className="block font-semibold">{t("Have many cases?")}</span><span className="block text-sm text-mute">{t("Bring them in together from Excel.")}</span></span><Icon name="arrow" className="text-accent" /></Link>}
+            {!c && <Link href="/cases/import" className="card lift flex items-center gap-3.5 p-4"><span className="grid size-10 shrink-0 place-items-center rounded-[0.625rem] bg-accent-bg text-accent"><Icon name="upload" /></span><span className="flex-1"><span className="block font-semibold">{t("Have many cases?")}</span><span className="block text-sm text-mute">{t("Bring them in together from Excel.")}</span></span><Icon name="arrow" className="text-accent" /></Link>}
           </aside>
         </div>
       )}

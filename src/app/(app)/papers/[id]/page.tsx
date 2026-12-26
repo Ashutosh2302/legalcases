@@ -28,7 +28,7 @@ export default async function Paper({ params, searchParams }: { params: Promise<
           {doc.stored_name && <a className="btn" href={`/api/files/${doc.id}`} target="_blank"><Icon name="download" />{t("Open original file")}</a>}
         </PageHead>
       </div>
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_380px]">
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_21.25rem] xl:grid-cols-[minmax(0,1fr)_23.75rem]">
         <div className="flex min-w-0 flex-col gap-5">
           {isImage && <img src={`/api/files/${doc.id}`} alt={t(doc.title)} className="card w-full" />}
           {/* A reference opens on its page; the pages stay in order. */}

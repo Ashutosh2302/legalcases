@@ -41,7 +41,7 @@ export function Sidebar({ name, detail, admin, ai }: { name: string; detail: str
             })}
           </nav>
           <div className="mt-auto flex items-start justify-between gap-2 border-t border-line px-3 pt-4">
-            <div className="min-w-0"><div className="font-semibold">{name}</div><div className="text-[13px] text-mute">{detail}</div></div>
+            <div className="min-w-0"><div className="font-semibold">{name}</div><div className="text-tiny text-mute">{detail}</div></div>
             <button onClick={() => startTransition(() => logout())} aria-label={t("Sign out")} title={t("Sign out")} className="-mr-2 grid size-11 shrink-0 place-items-center rounded-lg text-mute hover:bg-ground hover:text-ink"><Icon name="out" /></button>
           </div>
         </div>
@@ -110,7 +110,7 @@ export function QuickSearch() {
   const list = q.trim().length < 2 ? null : hits;
   const go = (href: string) => { setQ(""); setHits(null); box.current?.blur(); router.push(href); };
   return (
-    <form role="search" className="relative min-w-0 flex-[1_1_260px] sm:max-w-xl" onSubmit={(e) => { e.preventDefault(); if (list && at >= 0 && list[at]) go(`/cases/${list[at].id}`); else if (q.trim()) go(`/cases?tab=all&q=${encodeURIComponent(q.trim())}`); }}
+    <form role="search" className="relative min-w-0 flex-[1_1_16.25rem] sm:max-w-xl" onSubmit={(e) => { e.preventDefault(); if (list && at >= 0 && list[at]) go(`/cases/${list[at].id}`); else if (q.trim()) go(`/cases?tab=all&q=${encodeURIComponent(q.trim())}`); }}
       onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setHits(null); }}>
       <Icon name="search" className="pointer-events-none absolute top-3 left-3 text-mute" />
       <input ref={box} value={q} onChange={(e) => setQ(e.target.value)} role="combobox" aria-expanded={!!list} aria-controls={id} aria-autocomplete="list" aria-activedescendant={at >= 0 ? `${id}-${at}` : undefined}
@@ -156,7 +156,7 @@ export function Modal({ label, icon, main, title, small, drawer, children }: { l
         </section>
       )}
       {open && !inline && (
-        <dialog ref={ref} onInput={() => { typed.current = true; }} aria-labelledby={id} onClose={() => setOpen(false)} onMouseDown={(e) => { if (e.target === ref.current && !typed.current) close(); }} className={drawer ? "drawer my-0 mr-0 ml-auto h-dvh max-h-none w-[min(560px,100vw)] max-w-none overflow-y-auto bg-white p-0 text-left text-ink shadow-2xl sm:rounded-l-2xl" : "m-auto w-[min(560px,calc(100vw-24px))] rounded-xl p-0 text-left text-ink"}>
+        <dialog ref={ref} onInput={() => { typed.current = true; }} aria-labelledby={id} onClose={() => setOpen(false)} onMouseDown={(e) => { if (e.target === ref.current && !typed.current) close(); }} className={drawer ? "drawer my-0 mr-0 ml-auto h-dvh max-h-none w-[min(35rem,100vw)] max-w-none overflow-y-auto bg-white p-0 text-left text-ink shadow-2xl sm:rounded-l-2xl" : "m-auto w-[min(35rem,calc(100vw-1.5rem))] rounded-xl p-0 text-left text-ink"}>
           <div className="flex flex-col gap-5 p-6">
             <div className="flex items-start justify-between gap-4"><h2 id={id}>{title}</h2><button type="button" aria-label={t("Close")} onClick={close} className="-mt-2 -mr-2 grid size-11 place-items-center rounded-lg text-mute hover:bg-ground"><Icon name="close" /></button></div>
             <InDrawer value={!!drawer}><CloseDialog value={close}>{children}</CloseDialog></InDrawer>
@@ -235,7 +235,7 @@ export function Download({ href, className = "btn", children }: { href: string; 
       <a className={className} href={href} aria-disabled={busy} onClick={(e) => { e.preventDefault(); if (!busy) go(start); }}><Icon name="download" />{busy ? t("Preparing") : children}</a>
       <span role="status" className="absolute">
         {done && (
-          <span className="fixed right-4 bottom-4 z-50 flex w-[min(400px,calc(100vw-32px))] items-start gap-3 rounded-xl border border-line2 bg-white p-4 text-left shadow-lg print:hidden">
+          <span className="fixed right-4 bottom-4 z-50 flex w-[min(25rem,calc(100vw-2rem))] items-start gap-3 rounded-xl border border-line2 bg-white p-4 text-left shadow-lg print:hidden">
             <Icon name={done.file ? "check" : "warn"} className={`mt-0.5 shrink-0 ${done.file ? "text-accent" : "text-red"}`} />
             <span className="min-w-0 flex-1">
               <b className="block font-semibold break-words">{done.file ?? t("The file could not be prepared")}</b>
@@ -310,13 +310,13 @@ export function Ask({ caseId, examples }: { caseId?: number; examples: string[] 
       <div aria-live="polite" className="flex flex-col gap-5 empty:hidden">
         {turns.map((x, i) => (
           <div key={i} className="flex flex-col gap-3">
-            <p className="max-w-[88%] self-end rounded-[10px] bg-accent-bg px-4 py-2.5 font-medium">{x.q}</p>
+            <p className="max-w-[88%] self-end rounded-[0.625rem] bg-accent-bg px-4 py-2.5 font-medium">{x.q}</p>
             {x.error && <p className="text-red">{x.error}</p>}
             {!x.r && !x.error && <p className="text-mute">{t("Reading the papers")}</p>}
             {x.r && <p className="text-base whitespace-pre-line">{x.r.answer}</p>}
             {x.r?.sources.map((s) => (
               <Link key={`${s.doc}-${s.page}`} href={`/papers/${s.doc}?page=${s.page}`} className="group flex flex-col gap-1 rounded-lg border border-line px-3.5 py-2.5 hover:border-line2 hover:bg-ground">
-                <span className="text-[15px]">{s.excerpt}</span>
+                <span className="text-[0.9375rem]">{s.excerpt}</span>
                 <span className="flex items-center gap-1.5 text-sm font-semibold text-accent"><Icon name="doc" size={15} />{caseId ? "" : `${s.case_no} · `}{t(s.title)}, {fmt(s.date, lang, "short")}, {t("page {n}", { n: s.page })}</span>
               </Link>
             ))}

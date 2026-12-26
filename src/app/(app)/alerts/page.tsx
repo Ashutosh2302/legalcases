@@ -34,13 +34,13 @@ export default async function Alerts() {
       <PageHead title={t("Alerts")} sub={t("Reminders start {n} days before each hearing and repeat every morning until the date.", { n: (await settings()).reminder_days })}>{admin && <RunReminders action={sendRemindersNow} />}</PageHead>
       {none && u.role !== "officer" && <p className="rounded-lg bg-accent-bg px-4 py-3">{t("Press Send to pass a message on from your own WhatsApp or email. Nothing goes out by itself until a messaging service is connected.")}</p>}
       <div className="flex flex-wrap items-start gap-6">
-        <div className="flex min-w-0 flex-[3_1_540px] flex-col gap-6">
+        <div className="flex min-w-0 flex-[3_1_33.75rem] flex-col gap-6">
           <Section title={t("Messages")}>
             {rows.length ? (
-              <ul className="max-h-[640px] divide-y divide-line overflow-auto" tabIndex={0} aria-label={t("Messages")}>
+              <ul className="max-h-[40rem] divide-y divide-line overflow-auto" tabIndex={0} aria-label={t("Messages")}>
                 {rows.map(({ a, to, names, failed }) => (
                   <li key={a.id} className="flex flex-wrap items-start gap-x-5 gap-y-1.5 py-3.5 first:pt-1">
-                    <div className="flex-[1_1_320px]"><p className={a.kind === "digest" ? "line-clamp-3 whitespace-pre-line" : ""}>{a.message}</p><p className="mt-0.5 text-sm text-mute">{to.join(", ")} · {fmt(a.for_date, lang)}{a.case_id && a.case_no && <> · <Link className="link" href={`/cases/${a.case_id}`}>{t("Open case")}</Link></>}</p></div>
+                    <div className="flex-[1_1_20rem]"><p className={a.kind === "digest" ? "line-clamp-3 whitespace-pre-line" : ""}>{a.message}</p><p className="mt-0.5 text-sm text-mute">{to.join(", ")} · {fmt(a.for_date, lang)}{a.case_id && a.case_no && <> · <Link className="link" href={`/cases/${a.case_id}`}>{t("Open case")}</Link></>}</p></div>
                     <span className="flex flex-wrap items-center gap-x-4 sm:flex-col sm:items-end"><Chip tone={failed ? "red" : a.kind === "overdue" ? "red" : "plain"} icon={failed ? "warn" : a.kind === "overdue" ? "warn" : a.status === "sent" ? "check" : "doc"}>{failed ? t("Not delivered") : a.kind === "digest" ? t("Morning message") : a.kind === "ask" ? t("Report asked") : a.kind === "overdue" ? t("Overdue order") : a.status === "sent" ? t("Sent") : t("Not sent yet")}</Chip>
                       {u.role !== "officer" && a.status !== "sent" && (
                         <Modal small label={t("Send")} title={t("Send this message")}>
@@ -56,8 +56,8 @@ export default async function Alerts() {
             ) : <Empty>{t("No message has been prepared yet.")}</Empty>}
           </Section>
         </div>
-        <div className="flex min-w-0 flex-[2_1_360px] flex-col gap-6">
-          <Section title={t("Morning message")} sub={t("For WhatsApp")} aside={<Send text={d.text} t={t} />}><p className="rounded-[10px] bg-accent-bg px-4 py-3.5 whitespace-pre-line">{d.text}</p></Section>
+        <div className="flex min-w-0 flex-[2_1_22.5rem] flex-col gap-6">
+          <Section title={t("Morning message")} sub={t("For WhatsApp")} aside={<Send text={d.text} t={t} />}><p className="rounded-[0.625rem] bg-accent-bg px-4 py-3.5 whitespace-pre-line">{d.text}</p></Section>
           {u.role !== "officer" && (
             <Section title={t("Who receives alerts")} aside={admin ? <Modal small label={t("Add person")} title={t("Add person")}><RecipientForm depts={depts} t={t} lang={lang} /></Modal> : undefined}>
               <ul className="divide-y divide-line">

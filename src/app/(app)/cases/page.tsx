@@ -52,7 +52,7 @@ export default async function Register({ searchParams }: { searchParams: Promise
         {sel("sort", "Sort by", s.sort, "Next hearing", [["due", t("Compliance date")], ["newest", t("Newest first")], ["oldest", t("Oldest first")]])}
       </AutoForm>
       {rows.length ? (
-        <section className="card overflow-x-auto px-3 py-1.5"><table className="table min-w-[900px]"><thead><tr><th>{t("Case")}</th><th>{t("Court")}</th><th>{t("Department")}</th><th>{t("Village")}</th><th>{t("Next hearing")}</th><th>{t("Status")}</th></tr></thead><tbody>
+        <section className="card overflow-x-auto px-3 py-1.5"><table className="table min-w-[56.25rem]"><thead><tr><th>{t("Case")}</th><th>{t("Court")}</th><th>{t("Department")}</th><th>{t("Village")}</th><th>{t("Next hearing")}</th><th>{t("Status")}</th></tr></thead><tbody>
           {rows.map((c) => <tr key={c.id} className="row-link"><td className="max-w-80"><Link href={`/cases/${c.id}`} className="cover font-semibold">{c.case_no}</Link><span className="block truncate text-sm text-mute">{c.petitioner} v. {c.respondent}</span></td><td>{t(c.court)}</td><td>{lang === "hi" ? c.dept_name_hi : c.dept_name}</td><td>{c.village || "–"}</td><td className="font-semibold whitespace-nowrap">{fmt(c.next_hearing, lang)}</td><td><Ready value={c.readiness} t={t} /></td></tr>)}
         </tbody></table></section>
       ) : <section className="card px-6 py-4"><Empty>{t("No case matches these filters.")} <Link className="link" href="/cases">{t("Clear filters")}</Link></Empty></section>}

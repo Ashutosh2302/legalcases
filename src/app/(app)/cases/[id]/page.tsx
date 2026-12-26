@@ -34,7 +34,7 @@ export default async function CasePage({ params }: Props) {
       <input type="hidden" name="count" value="1" />
       <label className="field">{t("What the court directed")}<textarea className="input" name="text_0" rows={3} required /></label>
       <div className="grid gap-4 sm:grid-cols-2"><label className="field">{t("Responsible")}<input className="input" name="responsible_0" defaultValue={c.officer} required /></label><label className="field">{t("Due on")}<input className="input" type="date" name="due_on_0" required /></label></div>
-      {orders.length > 0 && <div className="grid gap-4 sm:grid-cols-[1fr_120px]"><label className="field">{t("Court order")}<select className="input" name="document_id" defaultValue=""><option value="">{t("None")}</option>{orders.map((d) => <option key={d.id} value={d.id}>{t(d.title)}, {fmt(d.doc_date, lang)}</option>)}</select></label><label className="field">{t("Page")}<input className="input" type="number" name="page_0" min={1} inputMode="numeric" /></label></div>}
+      {orders.length > 0 && <div className="grid gap-4 sm:grid-cols-[1fr_7.5rem]"><label className="field">{t("Court order")}<select className="input" name="document_id" defaultValue=""><option value="">{t("None")}</option>{orders.map((d) => <option key={d.id} value={d.id}>{t(d.title)}, {fmt(d.doc_date, lang)}</option>)}</select></label><label className="field">{t("Page")}<input className="input" type="number" name="page_0" min={1} inputMode="numeric" /></label></div>}
     </>
   );
   const facts: [string, React.ReactNode][] = [
@@ -46,7 +46,7 @@ export default async function CasePage({ params }: Props) {
       <header className="flex flex-col gap-2">
         <Link href="/cases" className="link no-print inline-flex min-h-8 items-center gap-1.5 self-start"><Icon name="back" size={17} />{t("Case register")}</Link>
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <div className="flex-[1_1_420px]"><p className="text-base font-semibold text-mute">{c.case_no} · {t(CASE_TYPES[c.case_type])}</p><h1 className="mt-0.5">{c.petitioner} v. {c.respondent}</h1><p className="mt-1 text-base text-mute">{c.subject}</p></div>
+          <div className="flex-[1_1_26.25rem]"><p className="text-base font-semibold text-mute">{c.case_no} · {t(CASE_TYPES[c.case_type])}</p><h1 className="mt-0.5">{c.petitioner} v. {c.respondent}</h1><p className="mt-1 text-base text-mute">{c.subject}</p></div>
           <div className="no-print flex flex-wrap gap-2.5">
             {open && <Link className="btn" href={`/cases/${c.id}/brief`}><Icon name="print" />{t("Hearing brief")}</Link>}
           {admin && (
@@ -87,7 +87,7 @@ export default async function CasePage({ params }: Props) {
       </section>
 
       <div className="flex flex-wrap items-start gap-6">
-        <div className="flex min-w-0 flex-[3_1_540px] flex-col gap-6">
+        <div className="flex min-w-0 flex-[3_1_33.75rem] flex-col gap-6">
           <Section title={t("Directions and compliance")} aside={admin && open ? <Modal small label={t("Add direction")} title={t("Add a direction")}><ActionForm action={addDirections.bind(null, c.id, null)} submit={t("Add direction")}>{dirFields}</ActionForm></Modal> : undefined}>
             {directions.length ? (
               <ul className="divide-y divide-line">
@@ -95,7 +95,7 @@ export default async function CasePage({ params }: Props) {
                   const n = daysBetween(T, d.due_on);
                   return (
                     <li key={d.id} className="flex flex-wrap items-start gap-x-5 gap-y-2 py-4 first:pt-1 last:pb-0">
-                      <div className="flex-[1_1_320px]"><p className={`font-medium ${d.status === "done" ? "text-mute" : ""}`}>{t(d.text)}</p><p className="mt-0.5 text-sm text-mute">{t(d.responsible)} · {d.status === "done" ? t("Completed {d}", { d: fmt(d.done_on, lang) }) : t("Due {d}", { d: fmt(d.due_on, lang) })}{d.done_note ? `. ${t(d.done_note)}` : ""}{d.document_id && <> · <Link className="link" href={`/papers/${d.document_id}?page=${d.page ?? 1}`}>{t("Order, page {n}", { n: d.page ?? 1 })}</Link></>}</p></div>
+                      <div className="flex-[1_1_20rem]"><p className={`font-medium ${d.status === "done" ? "text-mute" : ""}`}>{t(d.text)}</p><p className="mt-0.5 text-sm text-mute">{t(d.responsible)} · {d.status === "done" ? t("Completed {d}", { d: fmt(d.done_on, lang) }) : t("Due {d}", { d: fmt(d.due_on, lang) })}{d.done_note ? `. ${t(d.done_note)}` : ""}{d.document_id && <> · <Link className="link" href={`/papers/${d.document_id}?page=${d.page ?? 1}`}>{t("Order, page {n}", { n: d.page ?? 1 })}</Link></>}</p></div>
                       <div className="flex flex-wrap items-center gap-x-4">
                         {d.status === "done" ? <Chip tone="plain">{t("Done")}</Chip> : n < 0 ? <Chip tone="red">{late(-n, t)}</Chip> : <Chip tone={n <= 7 ? "amber" : "plain"} icon="clock">{away(n, t)}</Chip>}
                         {d.status === "open" && <ReportStep u={u} r={reports.get(d.id)} direction={{ ...d, case_no: c.case_no, department_id: c.department_id }} t={t} lang={lang} />}
@@ -121,7 +121,7 @@ export default async function CasePage({ params }: Props) {
           <Section title={t("Case history")} sub={t("Stays with the case when officers are transferred")}>
             <ol>
               {events.map((e, i) => (
-                <li key={e.id} className="grid grid-cols-[14px_minmax(0,1fr)] gap-x-4 sm:grid-cols-[100px_14px_minmax(0,1fr)]">
+                <li key={e.id} className="grid grid-cols-[0.875rem_minmax(0,1fr)] gap-x-4 sm:grid-cols-[6.25rem_0.875rem_minmax(0,1fr)]">
                   <span className="hidden pt-px text-sm text-mute sm:block">{fmt(e.date, lang)}</span>
                   <span className="flex flex-col items-center" aria-hidden="true"><span className={`mt-1.5 size-2.5 shrink-0 rounded-full ${e.kind === "instruction" ? "bg-amber-mark" : i === 0 ? "bg-accent" : "bg-grey-mark"}`} />{i < events.length - 1 && <span className="w-px flex-1 bg-line" />}</span>
                   <div className="flex flex-col gap-0.5 pb-5">
@@ -129,7 +129,7 @@ export default async function CasePage({ params }: Props) {
                     <span className="font-semibold">{t(e.title)}{e.case_id !== c.id && linked && <span className="font-normal text-mute"> · {linked.case_no}</span>}</span>
                     {e.detail && <span className="text-mute">{e.detail}</span>}
                     {e.document_id && e.doc_title && <Link href={`/papers/${e.document_id}`} className="link inline-flex items-center gap-1.5 self-start text-sm"><Icon name="doc" size={15} />{t(e.doc_title)}, {t(e.page_count === 1 ? "1 page" : "{n} pages", { n: e.page_count ?? 1 })}</Link>}
-                    {e.user_name && <span className="text-[13px] text-mute">{t("Entered by {name}", { name: t(e.user_name) })}</span>}
+                    {e.user_name && <span className="text-tiny text-mute">{t("Entered by {name}", { name: t(e.user_name) })}</span>}
                   </div>
                 </li>
               ))}
@@ -137,7 +137,7 @@ export default async function CasePage({ params }: Props) {
           </Section>
         </div>
 
-        <div className="flex min-w-0 flex-[2_1_340px] flex-col gap-6">
+        <div className="flex min-w-0 flex-[2_1_21.25rem] flex-col gap-6">
           {ai && <div className="no-print"><Section title={t("Ask this case")} sub={t("Answers come from the case papers")}>
             <Ask caseId={c.id} examples={[c.case_type === "CONC" ? t("Within how many days was the name to be restored?") : t("What did the court direct?"), t("When is the next hearing?")]} />
           </Section></div>}
@@ -148,8 +148,8 @@ export default async function CasePage({ params }: Props) {
           )}
           <Section title={t("Case details")}>
             <dl className="grid grid-cols-2 gap-x-5 gap-y-3.5">
-              {facts.map(([k, v]) => <div key={k}><dt className="text-[13px] text-mute">{t(k)}</dt><dd className="font-medium">{v}</dd></div>)}
-              {linked && <div className="col-span-2"><dt className="text-[13px] text-mute">{t("Linked case")}</dt><dd><Link className="link" href={`/cases/${linked.id}`}>{linked.case_no}</Link></dd></div>}
+              {facts.map(([k, v]) => <div key={k}><dt className="text-tiny text-mute">{t(k)}</dt><dd className="font-medium">{v}</dd></div>)}
+              {linked && <div className="col-span-2"><dt className="text-tiny text-mute">{t("Linked case")}</dt><dd><Link className="link" href={`/cases/${linked.id}`}>{linked.case_no}</Link></dd></div>}
             </dl>
           </Section>
           <Section title={t("Papers")}>
@@ -162,5 +162,5 @@ export default async function CasePage({ params }: Props) {
   );
 }
 function Fact({ label, value, note, tone, children }: { label: string; value: string; note: string; tone?: "red" | "amber"; children?: React.ReactNode }) {
-  return <div className="flex flex-col gap-0.5"><span className="text-sm text-mute">{label}</span><span className={`flex items-center gap-2 text-[22px] leading-snug font-semibold ${tone === "red" ? "text-red" : tone === "amber" ? "text-amber" : ""}`}>{tone && <Icon name={tone === "red" ? "warn" : "clock"} size={22} />}{value}</span><span className="text-mute">{note}</span>{children && <span>{children}</span>}</div>;
+  return <div className="flex flex-col gap-0.5"><span className="text-sm text-mute">{label}</span><span className={`flex items-center gap-2 text-[1.375rem] leading-snug font-semibold ${tone === "red" ? "text-red" : tone === "amber" ? "text-amber" : ""}`}>{tone && <Icon name={tone === "red" ? "warn" : "clock"} size={22} />}{value}</span><span className="text-mute">{note}</span>{children && <span>{children}</span>}</div>;
 }

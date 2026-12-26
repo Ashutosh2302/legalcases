@@ -67,8 +67,8 @@ export function CaseMap({ pins, lang, t }: { pins: Pin[]; lang: Lang; t: T }) {
         <div key={p.no} className={`absolute -translate-y-1/2 sm:-translate-x-1/2 ${{ red: "max-sm:left-0!", amber: "max-sm:right-0 max-sm:left-auto!", plain: "max-sm:hidden" }[p.tone]}`} style={{ left: `${p.x}%`, top: `${p.y}%` }}>
           <div className="card-in w-max rounded-xl border border-line bg-white px-4 py-3 shadow-[0_18px_40px_-16px_rgb(27_83_78/0.35)] max-sm:px-2.5 max-sm:py-2 max-sm:text-sm" style={{ animationDelay: `${1000 + i * 180}ms` }}>
             <p className="font-semibold">{p.no}</p>
-            <p className="text-[13px] text-mute max-sm:hidden">{t(p.place)}</p>
-            <p className="mt-1.5 flex items-center gap-3 max-sm:mt-0.5"><Chip tone={p.tone}>{t(p.label)}</Chip><span className="text-[13px] font-medium max-sm:hidden">{fmt(p.date, lang, "short")}</span></p>
+            <p className="text-tiny text-mute max-sm:hidden">{t(p.place)}</p>
+            <p className="mt-1.5 flex items-center gap-3 max-sm:mt-0.5"><Chip tone={p.tone}>{t(p.label)}</Chip><span className="text-tiny font-medium max-sm:hidden">{fmt(p.date, lang, "short")}</span></p>
           </div>
         </div>
       ))}

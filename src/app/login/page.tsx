@@ -30,14 +30,14 @@ export default async function Login() {
   ];
   return (
     <main className="relative isolate flex min-h-dvh flex-col overflow-hidden bg-[radial-gradient(90%_80%_at_85%_35%,#dcebe7_0%,#eef4f1_45%,#fafaf9_80%)]">
-      <div className="mx-auto flex w-full max-w-[1360px] flex-1 flex-col px-5 py-6 sm:px-10">
+      <div className="mx-auto flex w-full max-w-[85rem] flex-1 flex-col px-5 py-6 sm:px-10">
         <div className="flex items-center justify-between gap-4"><Brand t={t} /><LangToggle /></div>
-        <div className="my-auto grid items-center gap-x-6 gap-y-8 py-10 lg:grid-cols-[minmax(0,460px)_minmax(0,1fr)]">
+        <div className="my-auto grid items-center gap-x-6 gap-y-8 py-10 lg:grid-cols-[minmax(0,28.75rem)_minmax(0,1fr)]">
           <section className="rise relative z-10 flex flex-col gap-7">
-            <h1 className="text-[46px]! leading-[1.12]! tracking-[-0.03em]! max-sm:text-[33px]!">{t("Know every hearing and every court order before its date")}</h1>
+            <h1 className="text-[2.875rem]! leading-[1.12]! tracking-[-0.03em]! max-sm:text-[2.0625rem]!">{t("Know every hearing and every court order before its date")}</h1>
             {DEMO ? (
               <>
-                <p className="text-[17px] text-mute">{t("Full access, and no password. Add cases, record hearings, ask for reports and print. Everything you do is saved.")}</p>
+                <p className="text-[1.0625rem] text-mute">{t("Full access, and no password. Add cases, record hearings, ask for reports and print. Everything you do is saved.")}</p>
                 <form action={demoLogin}><button className="btn btn-main min-h-14 px-7 text-base max-sm:w-full">{t("Open the demonstration")}<Icon name="arrow" /></button></form>
                 <p className="text-sm text-mute">{t("The cases, names and orders already in it are fictional samples. Please do not enter real case details.")}</p>
                 <details><summary className="inline-flex min-h-11 items-center font-semibold text-accent">{t("Sign in with a username")}</summary><div className="card mt-2 p-5">{form}</div></details>

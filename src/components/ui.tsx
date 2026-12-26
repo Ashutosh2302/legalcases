@@ -31,7 +31,7 @@ export type IconName = keyof typeof P;
 
 export function Icon({ name, size = 20, className = "" }: { name: IconName; size?: number; className?: string }) {
   return (
-    <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" className={`shrink-0 ${className}`}>
+    <svg aria-hidden="true" style={{ width: `${size / 16}rem`, height: `${size / 16}rem` }} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" className={`shrink-0 ${className}`}>
       <path d={P[name]} />
     </svg>
   );
@@ -41,7 +41,7 @@ export type Tone = "red" | "amber" | "plain";
 export function Chip({ tone, icon, children }: { tone: Tone; icon?: IconName; children: React.ReactNode }) {
   const look = { red: "bg-red-bg text-red px-2.5 font-semibold", amber: "bg-amber-bg text-amber px-2.5 font-semibold", plain: "text-mute font-medium" }[tone];
   return (
-    <span className={`inline-flex items-center gap-1.5 rounded-md py-0.5 text-[13px] whitespace-nowrap ${look}`}>
+    <span className={`inline-flex items-center gap-1.5 rounded-md py-0.5 text-tiny whitespace-nowrap ${look}`}>
       <Icon name={icon ?? { red: "warn" as const, amber: "clock" as const, plain: "check" as const }[tone]} size={15} />
       {children}
     </span>
@@ -56,18 +56,18 @@ export const READY: Record<Readiness, { tone: Tone; label: string }> = {
 };
 export const Ready = ({ value, t }: { value: Readiness; t: T }) => <Chip tone={READY[value].tone}>{t(READY[value].label)}</Chip>;
 
-export const Soon = ({ children }: { children: React.ReactNode }) => <span className="inline-flex items-center rounded-md border border-line2 bg-ground px-2 py-0.5 text-[12px] font-semibold whitespace-nowrap text-mute">{children}</span>;
+export const Soon = ({ children }: { children: React.ReactNode }) => <span className="inline-flex items-center rounded-md border border-line2 bg-ground px-2 py-0.5 text-mini font-semibold whitespace-nowrap text-mute">{children}</span>;
 
 export const Brand = ({ t }: { t: T }) => (
   <span className="flex items-center gap-3">
-    <svg width="36" height="36" viewBox="0 0 32 32" aria-hidden="true" className="shrink-0 rounded-[9px] shadow-[0_6px_14px_-6px_rgb(27_83_78/0.7)]"><rect width="32" height="32" fill="#256d66" /><path d="M9 7h9l5 5v13H9z M18 7v5h5 M12.500 18l2.800 2.800L20 15.500" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
-    <span className="leading-snug"><span className="block font-bold">{t("Court Case Monitoring")}</span><span className="block text-sm text-mute">{t("Dabra Tehsil")}</span></span>
+    <svg width="36" height="36" viewBox="0 0 32 32" aria-hidden="true" className="shrink-0 rounded-[0.5625rem] shadow-[0_6px_14px_-6px_rgb(27_83_78/0.7)]"><rect width="32" height="32" fill="#256d66" /><path d="M9 7h9l5 5v13H9z M18 7v5h5 M12.500 18l2.800 2.800L20 15.500" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+    <span className="leading-snug lang-hi:leading-normal"><span className="block font-bold">{t("Court Case Monitoring")}</span><span className="block text-sm text-mute">{t("Dabra Tehsil")}</span></span>
   </span>
 );
 export function PageHead({ title, sub, children }: { title: string; sub?: React.ReactNode; children?: React.ReactNode }) {
   return (
     <header className="flex flex-wrap items-end justify-between gap-4">
-      <div className="min-w-0 flex-[1_1_360px]"><h1>{title}</h1>{sub && <p className="mt-1 text-base text-mute">{sub}</p>}</div>
+      <div className="min-w-0 flex-[1_1_22.5rem]"><h1>{title}</h1>{sub && <p className="mt-1 text-base text-mute">{sub}</p>}</div>
       {children && <div className="no-print flex flex-wrap gap-2.5">{children}</div>}
     </header>
   );
