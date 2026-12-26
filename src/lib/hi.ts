@@ -33,7 +33,7 @@ export const HI: Record<string, string> = {
   "Writ petition": "रिट याचिका", "Writ appeal": "रिट अपील", "Contempt petition": "अवमानना याचिका", "Civil suit": "व्यवहार वाद", "Second appeal": "द्वितीय अपील", "Revenue appeal": "राजस्व अपील", "Revenue revision": "राजस्व पुनरीक्षण", "Miscellaneous petition": "विविध याचिका",
   Notice: "नोटिस", Reply: "जवाब", Arguments: "बहस", "Order reserved": "आदेश सुरक्षित",
   Petition: "याचिका", "Court order": "न्यायालय का आदेश", "Compliance report": "पालन प्रतिवेदन", "Other paper": "अन्य दस्तावेज़", "Final order": "अंतिम आदेश", "Interim order": "अंतरिम आदेश", "Contempt notice": "अवमानना नोटिस", "Reply of the State": "शासन का जवाब", "Order on notice": "नोटिस पर आदेश", "Last order": "पिछला आदेश",
-  "Tehsildar, Dabra": "तहसीलदार, डबरा", "Tehsildar, Pichhore": "तहसीलदार, पिछोर", "Chief Municipal Officer": "मुख्य नगर पालिका अधिकारी", "Sub-Divisional Officer, PWD": "अनुविभागीय अधिकारी, लोक निर्माण", "CEO, Janpad Panchayat": "मुख्य कार्यपालन अधिकारी, जनपद पंचायत",
+  "Tehsildar, Dabra": "तहसीलदार, डबरा", "Chief Municipal Officer": "मुख्य नगर पालिका अधिकारी", "Sub-Divisional Officer, PWD": "अनुविभागीय अधिकारी, लोक निर्माण", "CEO, Janpad Panchayat": "मुख्य कार्यपालन अधिकारी, जनपद पंचायत",
   "Sub-Divisional Officer, Water Resources": "अनुविभागीय अधिकारी, जल संसाधन", "Block Education Officer": "खंड शिक्षा अधिकारी", "Junior Supply Officer": "कनिष्ठ आपूर्ति अधिकारी", "Reader, SDM Court": "रीडर, एसडीएम न्यायालय", "SDM, Dabra": "एसडीएम, डबरा", "Collector office, Gwalior": "कलेक्टर कार्यालय, ग्वालियर",
   "Officer, Nagar Palika": "अधिकारी, नगर पालिका", "Government Advocate office, Gwalior": "शासकीय अधिवक्ता कार्यालय, ग्वालियर", "Government Pleader, Dabra": "शासकीय अभिभाषक, डबरा", "Department representative": "विभागीय प्रतिनिधि",
 
@@ -202,7 +202,7 @@ export const HI: Record<string, string> = {
   "Opens your own WhatsApp or email with the message filled in. It goes only when you press send there.": "आपका अपना WhatsApp या ईमेल संदेश के साथ खुलेगा। वहाँ भेजने पर ही संदेश जाएगा।",
   "Saved in the folder you chose.": "आपके चुने हुए फ़ोल्डर में सहेज दिया गया।",
   "Report saved.": "रिपोर्ट सहेजी गई।",
-  "Pichhore, Khasra 214/2": "पिछोर, खसरा 214/2", "Bilaua, Khasra 12/6": "बिलौआ, खसरा 12/6", "Tekanpur, Khasra 305": "टेकनपुर, खसरा 305",
+  "Lohgarh, Khasra 214/2": "लोहगढ़, खसरा 214/2", "Bilaua, Khasra 12/6": "बिलौआ, खसरा 12/6", "Tekanpur, Khasra 305": "टेकनपुर, खसरा 305",
   "File, up to 4 MB": "फ़ाइल, 4 MB तक",
   "The Excel file is larger than 4 MB.": "एक्सेल फ़ाइल 4 MB से बड़ी है।",
   "This file could not be read. Save it as an Excel workbook (.xlsx) and try again.": "यह फ़ाइल पढ़ी नहीं जा सकी। इसे एक्सेल वर्कबुक (.xlsx) के रूप में सहेजकर फिर कोशिश करें।",

@@ -16,7 +16,7 @@ export interface AskResult {
 const HINDI: Record<string, string> = {
   दिन: "days", दिनों: "days", नाम: "name", दर्ज: "restore correct", मुआवजा: "compensation", मुआवज़ा: "compensation", आदेश: "order", कोर्ट: "court", न्यायालय: "court",
   खसरा: "khasra", खतौनी: "khatauni", तहसीलदार: "tehsildar", जवाब: "reply", रिपोर्ट: "report", अनुपालन: "compliance comply", पालन: "compliance comply", सुनवाई: "hearing list",
-  भुगतान: "pay payment", दुकान: "shop", नगर: "nagar", पालिका: "palika", डबरा: "dabra", बिलौआ: "bilaua", पिछोर: "pichhore", बायपास: "bypass", नहर: "canal", सड़क: "road", जमीन: "land", ज़मीन: "land", भूमि: "land", अवमानना: "contempt", निरीक्षण: "inspection", समय: "time within", सीमा: "within days",
+  भुगतान: "pay payment", दुकान: "shop", नगर: "nagar", पालिका: "palika", डबरा: "dabra", बिलौआ: "bilaua", लोहगढ़: "lohgarh", बायपास: "bypass", नहर: "canal", सड़क: "road", जमीन: "land", ज़मीन: "land", भूमि: "land", अवमानना: "contempt", निरीक्षण: "inspection", समय: "time within", सीमा: "within days",
   अतिक्रमण: "encroachment", पेंशन: "pension", शिक्षक: "teacher", राशन: "ration", मकान: "house", याचिकाकर्ता: "petitioner", निर्णय: "decide decision", प्रमाण: "proof certificate", खाता: "khatauni", शपथपत्र: "affidavit",
 };
 const STOP = new Set("the a an is was were are be been of in on at to for and or by with has have had did do does what when where which who whom how many much any this that it its from case cases file files please tell me about there their they say said give given get should would could will shall court order we our you your near after before under".split(" "));

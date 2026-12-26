@@ -24,7 +24,7 @@ export default async function Login() {
   const T = today(), year = (days: number) => addDays(T, -days).slice(0, 4);
   // Three of the sample cases, as they stand in the register.
   const pins: Pin[] = [
-    { no: `CONC/1184/${year(37)}`, place: "Pichhore, Khasra 214/2", date: courtDay(T, 1), tone: "red", label: "Compliance overdue" },
+    { no: `CONC/1184/${year(37)}`, place: "Lohgarh, Khasra 214/2", date: courtDay(T, 1), tone: "red", label: "Compliance overdue" },
     { no: `WP/22051/${year(52)}`, place: "Bilaua, Khasra 12/6", date: courtDay(T, 3), tone: "amber", label: "Reply pending" },
     { no: `APPEAL/146/${year(96)}`, place: "Tekanpur, Khasra 305", date: courtDay(T, 4), tone: "plain", label: "Ready" },
   ];

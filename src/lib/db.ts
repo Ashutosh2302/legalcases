@@ -1,7 +1,7 @@
 import { createClient, type Client, type InValue } from "@libsql/client";
 import fs from "node:fs";
 import path from "node:path";
-import { OFFICE, sampleCases } from "./seed";
+import { OFFICE, SAMPLES, sampleCases } from "./seed";
 
 const DATA_DIR = path.resolve(/* turbopackIgnore: true */ process.cwd(), process.env.DATA_DIR || "./data");
 export const DEMO = process.env.DEMO_MODE === "true";
@@ -57,6 +57,18 @@ CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS audit (id INTEGER PRIMARY KEY, user_id INTEGER, user_name TEXT NOT NULL, action TEXT NOT NULL, target TEXT NOT NULL, created_at TEXT NOT NULL);
 `;
 
+/** Early sample cases named two places that are now in Pichhor tehsil. Only the sample cases are changed, never one that was added. */
+function sampleCorrections() {
+  const swaps = [["Tehsildar, Pichhore", "Tehsildar, Dabra"], ["Pichhore", "Lohgarh"], ["Gijorra", "Barol"], ["Jaurasi", "Jorasi"], ["पिछोर", "डबरा"]];
+  const fix = (column: string) => swaps.reduce((sql, [a, b]) => `REPLACE(${sql}, '${a}', '${b}')`, column);
+  return ([
+    ["cases", "id", ["village", "officer", "subject"]], ["directions", "case_id", ["text", "responsible", "done_note"]], ["events", "case_id", ["title", "detail"]],
+    ["report_requests", "case_id", ["answered_by"]], ["alerts", "case_id", ["message"]],
+  ] as [string, string, string[]][]).map(([table, id, columns]) => `UPDATE ${table} SET ${columns.map((x) => `${x} = ${fix(x)}`).join(", ")} WHERE ${id} <= ${SAMPLES}`)
+    .concat(`UPDATE document_pages SET text = ${fix("text")} WHERE document_id IN (SELECT id FROM documents WHERE case_id <= ${SAMPLES} AND stored_name IS NULL)`,
+      `UPDATE alerts SET message = ${fix("message")} WHERE kind = 'digest'`);
+}
+
 const DEPARTMENTS: [string, string][] = [
   ["Revenue", "राजस्व"], ["Nagar Palika", "नगर पालिका"], ["Public Works", "लोक निर्माण"],
   ["Panchayat and Rural Development", "पंचायत एवं ग्रामीण विकास"], ["Water Resources", "जल संसाधन"],
@@ -64,7 +76,7 @@ const DEPARTMENTS: [string, string][] = [
 ];
 
 /** Raise this when SCHEMA changes, so a running installation is brought up to date once. */
-const VERSION = "3";
+const VERSION = "4";
 export interface Stmt { sql: string; args?: Record<string, unknown> | unknown[] }
 
 const g = globalThis as unknown as { __ccmsDb?: Promise<Client> };
@@ -87,6 +99,7 @@ async function open(): Promise<Client> {
   if (!(await c.execute("SELECT 1 FROM pragma_table_info('recipients') WHERE name = 'digest'")).rows.length) await c.execute("ALTER TABLE recipients ADD COLUMN digest INTEGER NOT NULL DEFAULT 0");
   // The demonstration once had three accounts to choose from; the full-access one now stands for the whole office.
   if (DEMO) await c.execute({ sql: "UPDATE users SET name = ?, name_hi = ?, designation = ? WHERE username = 'admin' AND name = 'Reader, SDM Court'", args: OFFICE });
+  if (DEMO) await c.batch(sampleCorrections(), "write");
   await c.batch([
     ...DEPARTMENTS.map((args) => ({ sql: "INSERT OR IGNORE INTO departments (name, name_hi) VALUES (?, ?)", args })),
     ...[["officer_scope", "own"], ["reminder_days", "7"], ["message_lang", "hi"]].map((args) => ({ sql: "INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)", args })),

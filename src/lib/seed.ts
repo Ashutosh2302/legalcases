@@ -28,15 +28,15 @@ const REST: Record<Dept, [string, string, string, string, string][]> = {
     ["APPEAL", COM, "Suresh Rawat", "Tekanpur", "Appeal against the demarcation report"],
     ["RCSA", CC, "Kailash Narayan", "Dabra", "Suit for declaration of title over agricultural land"],
     ["WP", HC, "Rekha Bai", "Chhimak", "Crop loss relief not paid after hailstorm"],
-    ["REVISION", BOR, "Omprakash Gupta", "Pichhore", "Revision against partition of joint holding"],
-    ["WP", HC, "Imran Khan", "Jaurasi", "Removal of encroachment from a public path"],
-    ["SA", HC, "Ramkali", "Gijorra", "Second appeal on possession of ancestral land"],
+    ["REVISION", BOR, "Omprakash Gupta", "Lohgarh", "Revision against partition of joint holding"],
+    ["WP", HC, "Imran Khan", "Jorasi", "Removal of encroachment from a public path"],
+    ["SA", HC, "Ramkali", "Barol", "Second appeal on possession of ancestral land"],
     ["APPEAL", COM, "Brijmohan Yadav", "Samudan", "Appeal against the penalty for unlawful sand mining"],
     ["RCSA", CC, "Geeta Devi", "Bilaua", "Injunction against removal from government land"],
     ["WP", HC, "Harish Chandra", "Dabra", "Delay in issue of a caste certificate"],
     ["WP", HC, "Santosh Kushwah", "Tekanpur", "Correction of the area shown in the Khatauni"],
     ["REVISION", BOR, "Vijay Singh", "Chhimak", "Revision on diversion of land use"],
-    ["WP", HC, "Shanti Bai", "Pichhore", "Lease granted to a landless family cancelled"],
+    ["WP", HC, "Shanti Bai", "Lohgarh", "Lease granted to a landless family cancelled"],
     ["RCSA", CC, "Naresh Agrawal", "Dabra", "Boundary dispute with a government plot"],
   ],
   "Nagar Palika": [
@@ -50,20 +50,20 @@ const REST: Record<Dept, [string, string, string, string, string][]> = {
   "Public Works": [
     ["WP", HC, "Lokendra Singh", "Tekanpur", "Compensation for trees felled for road widening"],
     ["RCSA", CC, "Shree Construction", "Dabra", "Final bill for a culvert not paid"],
-    ["WP", HC, "Rajendra Tomar", "Jaurasi", "Land used for a road without acquisition"],
+    ["WP", HC, "Rajendra Tomar", "Jorasi", "Land used for a road without acquisition"],
     ["RCSA", DC, "Bharat Traders", "Dabra", "Refund of security deposit"],
     ["WP", HC, "Munni Devi", "Bilaua", "Access to a house blocked by a new road level"],
   ],
   "Panchayat and Rural Development": [
-    ["WP", HC, "Ramdas Prajapati", "Gijorra", "Name left out of the housing scheme list"],
+    ["WP", HC, "Ramdas Prajapati", "Barol", "Name left out of the housing scheme list"],
     ["WP", HC, "Savitri Bai", "Samudan", "Removal from the post of Sarpanch"],
     ["APPEAL", COM, "Jagdish Parihar", "Chhimak", "Recovery ordered for unfinished panchayat work"],
-    ["RCSA", CC, "Balram Pal", "Jaurasi", "Community hall built on disputed land"],
+    ["RCSA", CC, "Balram Pal", "Jorasi", "Community hall built on disputed land"],
   ],
   "Water Resources": [
     ["WP", HC, "Kisan Samiti Chhimak", "Chhimak", "Canal water not reaching tail-end farms"],
     ["RCSA", CC, "Dinesh Kirar", "Bilaua", "Damage to crops from a canal breach"],
-    ["WP", HC, "Pooran Singh", "Pichhore", "Irrigation dues demanded for a dry year"],
+    ["WP", HC, "Pooran Singh", "Lohgarh", "Irrigation dues demanded for a dry year"],
   ],
   "School Education": [
     ["WP", HC, "Alka Srivastava", "Dabra", "Transfer order challenged by a teacher"],
@@ -72,7 +72,7 @@ const REST: Record<Dept, [string, string, string, string, string][]> = {
   ],
   "Food and Civil Supplies": [
     ["WP", HC, "Radha Mahila Samuh", "Samudan", "Fair price shop allotment cancelled"],
-    ["APPEAL", COM, "Kamal Kishore", "Gijorra", "Appeal against suspension of a ration dealer licence"],
+    ["APPEAL", COM, "Kamal Kishore", "Barol", "Appeal against suspension of a ration dealer licence"],
   ],
 };
 
@@ -90,6 +90,8 @@ function recorder() {
   return { list, prepare };
 }
 
+/** How many sample cases there are. They take the first numbers. */
+export const SAMPLES = 74;
 /** The account the demonstration opens with. */
 export const OFFICE = ["SDM office, Dabra", "एसडीएम कार्यालय, डबरा", "Full access"];
 
@@ -134,15 +136,15 @@ export function sampleCases(departments: { id: number; name: string }[], passwor
     const yr = (n: number) => Number(ago(n).slice(0, 4));
 
     // ---------------------------------------------------------------- the case the demonstration opens
-    const old = add({ no: `WP/14410/${yr(478)}`, type: "WP", year: yr(478), pet: "Ramsewak Baghel", res: "State of M.P. and others", court: HC, dept: "Revenue", village: "Pichhore", subject: "Name removed from the revenue record without notice", land: "Khasra 214/2, 0.84 ha", filed: ago(478), stage: "Disposed", status: "disposed", next: null, reply: "filed", officer: "Tehsildar, Pichhore", advocate: advocateFor(HC) });
+    const old = add({ no: `WP/14410/${yr(478)}`, type: "WP", year: yr(478), pet: "Ramsewak Baghel", res: "State of M.P. and others", court: HC, dept: "Revenue", village: "Lohgarh", subject: "Name removed from the revenue record without notice", land: "Khasra 214/2, 0.84 ha", filed: ago(478), stage: "Disposed", status: "disposed", next: null, reply: "filed", officer: "Tehsildar, Dabra", advocate: advocateFor(HC) });
     const oldReply = doc(old, "reply", "Reply of the State", ago(327), [
-      `REPLY ON BEHALF OF THE RESPONDENTS\n\nThe petitioner's father was recorded as Bhumiswami of Khasra 214/2, area 0.84 hectare, village Pichhore, in the Khatauni for 2014 to 2019.`,
+      `REPLY ON BEHALF OF THE RESPONDENTS\n\nThe petitioner's father was recorded as Bhumiswami of Khasra 214/2, area 0.84 hectare, village Lohgarh, in the Khatauni for 2014 to 2019.`,
       `The Tehsildar's report shows that the entry was altered while the record was being computerised. No mutation case number is available for the change.\n\nThe respondents will carry out any correction that this Hon'ble Court directs.`,
     ]);
     const oldOrder = doc(old, "order", "Final order", ago(101), [
-      `Heard learned counsel for the parties.\n\nThe petitioner is aggrieved by the removal of his name from the revenue record for Khasra 214/2, area 0.84 hectare, situated at village Pichhore, Tehsil Dabra.`,
+      `Heard learned counsel for the parties.\n\nThe petitioner is aggrieved by the removal of his name from the revenue record for Khasra 214/2, area 0.84 hectare, situated at village Lohgarh, Tehsil Dabra.`,
       `The report of the Tehsildar records that the entry was altered during computerisation and that no mutation case was registered. No notice was given to the petitioner before the change.`,
-      `In view of the above, the petition is allowed.\n\nThe Tehsildar, Pichhore shall correct the entry for Khasra 214/2 and restore the name of the petitioner within 60 days from the date of receipt of a certified copy of this order.\n\nThe Tehsildar shall issue the updated Khatauni to the petitioner after the correction.`,
+      `In view of the above, the petition is allowed.\n\nThe Tehsildar, Dabra shall correct the entry for Khasra 214/2 and restore the name of the petitioner within 60 days from the date of receipt of a certified copy of this order.\n\nThe Tehsildar shall issue the updated Khatauni to the petitioner after the correction.`,
       `The petition stands disposed of. No order as to costs.`,
     ]);
     event(old, ago(478), "filed", "Petition filed", "Petitioner says his name was removed from Khasra 214/2 without notice.");
@@ -150,22 +152,22 @@ export function sampleCases(departments: { id: number; name: string }[], passwor
     event(old, ago(101), "order", "Petition allowed", "Court directs correction of the revenue record within 60 days.", oldOrder);
 
     const c1Next = courtDay(T, 1);
-    const c1 = add({ no: `CONC/1184/${yr(37)}`, type: "CONC", year: yr(37), pet: "Ramsewak Baghel", res: "State of M.P. and others", court: HC, dept: "Revenue", village: "Pichhore", subject: `Order in WP/14410/${yr(478)} not carried out`, land: "Khasra 214/2, 0.84 ha", filed: ago(37), stage: "Compliance", next: c1Next, reply: "none", officer: "Tehsildar, Pichhore", advocate: advocateFor(HC) });
+    const c1 = add({ no: `CONC/1184/${yr(37)}`, type: "CONC", year: yr(37), pet: "Ramsewak Baghel", res: "State of M.P. and others", court: HC, dept: "Revenue", village: "Lohgarh", subject: `Order in WP/14410/${yr(478)} not carried out`, land: "Khasra 214/2, 0.84 ha", filed: ago(37), stage: "Compliance", next: c1Next, reply: "none", officer: "Tehsildar, Dabra", advocate: advocateFor(HC) });
     d.prepare("UPDATE cases SET linked_case_id = ? WHERE id = ?").run(old, c1);
     const c1Pet = doc(c1, "petition", "Contempt petition", ago(37), [
       `CONTEMPT PETITION\n\nThis petition is filed for deliberate non-compliance with the order dated ${L(ago(101))} passed in WP/14410/${yr(478)}.`,
       `A certified copy of the order was handed to the office of the Tehsildar on ${L(ago(97))}. The period of 60 days has passed. The name of the petitioner has not been restored in Khasra 214/2.`,
     ]);
     const c1Order = doc(c1, "order", "Contempt notice", ago(18), [
-      `Issue notice to the respondents.\n\nLearned Government Advocate accepts notice and seeks time.\n\nThe Tehsildar, Pichhore shall correct the entry for Khasra 214/2 and issue the updated Khatauni on or before ${L(ago(8))}. A compliance affidavit shall be filed through the Government Advocate by the next date.`,
-      `If the order is not complied with, the Tehsildar, Pichhore shall remain present before this Court on the next date.\n\nList on ${L(c1Next)}.`,
+      `Issue notice to the respondents.\n\nLearned Government Advocate accepts notice and seeks time.\n\nThe Tehsildar, Dabra shall correct the entry for Khasra 214/2 and issue the updated Khatauni on or before ${L(ago(8))}. A compliance affidavit shall be filed through the Government Advocate by the next date.`,
+      `If the order is not complied with, the Tehsildar, Dabra shall remain present before this Court on the next date.\n\nList on ${L(c1Next)}.`,
     ]);
-    direction(c1, "Correct the entry for Khasra 214/2 and issue the updated Khatauni", "Tehsildar, Pichhore", ago(8), c1Order, 1);
-    direction(c1, "File the compliance affidavit through the Government Advocate", "Tehsildar, Pichhore", c1Next, c1Order, 1);
-    direction(c1, "Send the certified order copy to the Tehsildar, Pichhore", "Reader, SDM Court", ago(16), c1Order, 1, [ago(16), "Sent by hand and by email"]);
+    direction(c1, "Correct the entry for Khasra 214/2 and issue the updated Khatauni", "Tehsildar, Dabra", ago(8), c1Order, 1);
+    direction(c1, "File the compliance affidavit through the Government Advocate", "Tehsildar, Dabra", c1Next, c1Order, 1);
+    direction(c1, "Send the certified order copy to the Tehsildar, Dabra", "Reader, SDM Court", ago(16), c1Order, 1, [ago(16), "Sent by hand and by email"]);
     event(c1, ago(37), "filed", "Contempt petition filed", `Petitioner says the order in WP/14410/${yr(478)} has not been carried out.`, c1Pet);
     event(c1, ago(18), "order", "Contempt notice issued", `Court asks for the entry to be corrected by ${L(ago(8))} and lists the case for ${L(c1Next)}.`, c1Order);
-    event(c1, ago(16), "done", "Direction completed", "Send the certified order copy to the Tehsildar, Pichhore");
+    event(c1, ago(16), "done", "Direction completed", "Send the certified order copy to the Tehsildar, Dabra");
     insHear.run(c1, ago(18), "adjourned", "Contempt notice issued", c1Next, at);
 
     // ---------------------------------------------------------------- other cases that need attention
@@ -221,10 +223,10 @@ export function sampleCases(departments: { id: number; name: string }[], passwor
     simple({ no: `WP/23317/${yr(41)}`, type: "WP", year: yr(41), pet: "Sushila Verma", res: "State of M.P. and others", court: HC, dept: "School Education", village: "Dabra", subject: "Pension arrears of a retired teacher", filed: ago(41), stage: "Reply", next: s6, reply: "pending", replyDue: s5, officer: OFFICER["School Education"], advocate: advocateFor(HC) },
       `Issue notice. The respondents shall file a reply with the service record.\n\nList on ${L(s6)}.`,
       [[41, "filed", "Petition filed", "Petitioner seeks pension arrears."], [19, "order", "Notice issued", "Reply to be filed with the service record."]]);
-    simple({ no: `WA/902/${yr(160)}`, type: "WA", year: yr(160), pet: "State of M.P.", res: "Munna Lal", court: HC, dept: "Revenue", village: "Jaurasi", subject: "Appeal by the State on restoration of a lease", land: "Khasra 77, 2.00 ha", filed: ago(160), stage: "Arguments", next: s6, reply: "none", officer: OFFICER.Revenue, advocate: advocateFor(HC) },
+    simple({ no: `WA/902/${yr(160)}`, type: "WA", year: yr(160), pet: "State of M.P.", res: "Munna Lal", court: HC, dept: "Revenue", village: "Jorasi", subject: "Appeal by the State on restoration of a lease", land: "Khasra 77, 2.00 ha", filed: ago(160), stage: "Arguments", next: s6, reply: "none", officer: OFFICER.Revenue, advocate: advocateFor(HC) },
       `The appeal is admitted. The respondent has appeared through counsel.\n\nList for hearing on ${L(s6)}.`,
       [[160, "filed", "Appeal filed by the State", "State challenges the order restoring the lease."], [40, "order", "Appeal admitted", "Listed for hearing."]]);
-    simple({ no: `SA/311/${yr(800)}`, type: "SA", year: yr(800), pet: "Bhagwan Das", res: "State of M.P.", court: HC, dept: "Revenue", village: "Gijorra", subject: "Title over land recorded as government land", land: "Khasra 19/2, 1.42 ha", filed: ago(800), stage: "Arguments", next: s7, reply: "filed", officer: OFFICER.Revenue, advocate: advocateFor(HC) },
+    simple({ no: `SA/311/${yr(800)}`, type: "SA", year: yr(800), pet: "Bhagwan Das", res: "State of M.P.", court: HC, dept: "Revenue", village: "Barol", subject: "Title over land recorded as government land", land: "Khasra 19/2, 1.42 ha", filed: ago(800), stage: "Arguments", next: s7, reply: "filed", officer: OFFICER.Revenue, advocate: advocateFor(HC) },
       `Counsel for the appellant seeks a short adjournment. Granted.\n\nList on ${L(s7)}.`,
       [[800, "filed", "Second appeal filed", "Appellant claims title over 1.42 hectare."], [600, "reply", "Reply filed by the State", "Old settlement record annexed."], [25, "order", "Adjourned", "Appellant's counsel asked for time."]]);
 
