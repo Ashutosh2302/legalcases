@@ -32,11 +32,13 @@
 }
 
 @layer components {
-  .card { background: #fff; border: 1px solid var(--color-line); border-radius: 10px; }
+  .card { background: #fff; border: 1px solid #e4e8e5; border-radius: 14px; box-shadow: 0 1px 2px rgb(27 83 78 / 0.04), 0 14px 32px -20px rgb(27 83 78 / 0.22); }
+  .lift { transition: transform 0.2s, box-shadow 0.2s; }
+  .lift:hover { transform: translateY(-3px); box-shadow: 0 1px 2px rgb(27 83 78 / 0.05), 0 22px 40px -20px rgb(27 83 78 / 0.38); }
   .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid var(--color-line2); background: #fff; font-weight: 600; white-space: nowrap; transition: background-color 0.15s, border-color 0.15s; }
   .btn:hover { background: var(--color-ground); border-color: #bfc2bf; }
   .btn:disabled { opacity: 0.55; }
-  .btn-main { background: var(--color-accent); border-color: var(--color-accent); color: #fff; }
+  .btn-main { background: var(--color-accent); border-color: var(--color-accent); color: #fff; box-shadow: 0 10px 20px -12px rgb(27 83 78 / 0.8); }
   .btn-main:hover { background: var(--color-accent-dark); border-color: var(--color-accent-dark); }
   .link { color: var(--color-accent); font-weight: 600; }
   .link:hover { color: var(--color-accent-dark); text-decoration: underline; text-underline-offset: 3px; }
@@ -53,11 +55,32 @@
   .row-link a.cover::after { content: ""; position: absolute; inset: 0; }
 }
 
+/* Motion runs once, when a page opens. "backwards" leaves no transform behind, so fixed messages and menus keep their place. */
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+@keyframes fade { from { opacity: 0; } }
+@keyframes count { from { transform: translateY(100%); } }
+@keyframes grow-x { from { transform: scaleX(0); } }
+@keyframes grow-y { from { transform: scaleY(0); } }
+@keyframes block-up { from { opacity: 0; transform: translateY(26px); } }
+.rise > * { animation: rise 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+.rise > :nth-child(2) { animation-delay: 0.07s; }
+.rise > :nth-child(3) { animation-delay: 0.14s; }
+.rise > :nth-child(n + 4) { animation-delay: 0.21s; }
+.count { animation: count 0.7s 0.2s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+.grow-x { transform-origin: left; animation: grow-x 0.7s 0.3s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+.grow-y { transform-origin: bottom; animation: grow-y 0.45s 0.3s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+.plot { animation: fade 0.6s backwards; }
+.block-up { animation: block-up 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+.card-in { animation: rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+.map-fade { mask-image: radial-gradient(50% 56% at 50% 50%, #000 55%, transparent 100%); }
+.map-corner { mask-image: radial-gradient(60% 60% at 62% 42%, #000 20%, transparent 100%); }
+
 @media print {
+  * { animation: none !important; }
   @page { size: A4; margin: 14mm; }
   .no-print { display: none !important; }
   body { background: #fff; font-size: 11pt; }
-  .card { border: 0; padding: 0 !important; }
+  .card { border: 0; box-shadow: none; padding: 0 !important; }
   main { padding: 0 !important; }
   tr, h2 { break-inside: avoid; }
   article td { padding-top: 5px !important; padding-bottom: 5px !important; }

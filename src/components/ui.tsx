@@ -58,6 +58,12 @@ export const Ready = ({ value, t }: { value: Readiness; t: T }) => <Chip tone={R
 
 export const Soon = ({ children }: { children: React.ReactNode }) => <span className="inline-flex items-center rounded-md border border-line2 bg-ground px-2 py-0.5 text-[12px] font-semibold whitespace-nowrap text-mute">{children}</span>;
 
+export const Brand = ({ t }: { t: T }) => (
+  <span className="flex items-center gap-3">
+    <svg width="36" height="36" viewBox="0 0 32 32" aria-hidden="true" className="shrink-0 rounded-[9px] shadow-[0_6px_14px_-6px_rgb(27_83_78/0.7)]"><rect width="32" height="32" fill="#256d66" /><path d="M9 7h9l5 5v13H9z M18 7v5h5 M12.500 18l2.800 2.800L20 15.500" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+    <span className="leading-snug"><span className="block font-bold">{t("Court Case Monitoring")}</span><span className="block text-sm text-mute">{t("Dabra Tehsil")}</span></span>
+  </span>
+);
 export function PageHead({ title, sub, children }: { title: string; sub?: React.ReactNode; children?: React.ReactNode }) {
   return (
     <header className="flex flex-wrap items-end justify-between gap-4">

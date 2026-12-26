@@ -6,7 +6,7 @@ import type { FormState } from "@/lib/actions";
 import { fmt, type Lang } from "@/lib/dates";
 import { tr } from "@/lib/i18n";
 import { logout, setLang } from "@/lib/actions";
-import { Icon, Soon, type IconName } from "./ui";
+import { Brand, Icon, Soon, type IconName } from "./ui";
 
 const Ctx = createContext<Lang>("en");
 export const I18n = ({ lang, children }: { lang: Lang; children: React.ReactNode }) => <Ctx value={lang}>{children}</Ctx>;
@@ -19,7 +19,7 @@ const NAV: [string, IconName, string][] = [
   ["/", "home", "Overview"], ["/cases", "register", "Case register"], ["/calendar", "calendar", "Hearing calendar"], ["/compliance", "check", "Compliance"],
   ["/alerts", "bell", "Alerts"], ["/reports", "report", "Reports"], ["/ask", "ask", "Ask the files"],
 ];
-export function Sidebar({ name, detail, admin, demo, ai }: { name: string; detail: string; admin: boolean; demo: boolean; ai: boolean }) {
+export function Sidebar({ name, detail, admin, ai }: { name: string; detail: string; admin: boolean; ai: boolean }) {
   const { t } = useT();
   const path = usePathname();
   const [open, setOpen] = useState(false);
@@ -29,8 +29,8 @@ export function Sidebar({ name, detail, admin, demo, ai }: { name: string; detai
   return (
     <div className="no-print border-line bg-white max-lg:border-b lg:sticky lg:top-0 lg:h-dvh lg:w-60 lg:shrink-0 lg:border-r">
       <div className="flex h-full flex-col gap-6 px-3.5 py-3 lg:py-7">
-        <div className="flex items-center justify-between px-3">
-          <Link href="/" className="leading-snug"><span className="block text-base font-bold">{t("Court Case Monitoring")}</span><span className="text-sm text-mute">{t("Dabra Tehsil")}</span></Link>
+        <div className="flex items-center justify-between px-1.5">
+          <Link href="/"><Brand t={t} /></Link>
           <button className="btn px-3 lg:hidden" aria-expanded={open} aria-controls="menu" aria-label={t("Menu")} onClick={() => setOpen(!open)}><Icon name={open ? "close" : "menu"} /></button>
         </div>
         <div id="menu" className={`${open ? "flex" : "hidden"} min-h-0 flex-1 flex-col gap-6 lg:flex`}>
@@ -41,13 +41,36 @@ export function Sidebar({ name, detail, admin, demo, ai }: { name: string; detai
             })}
           </nav>
           <div className="mt-auto flex items-start justify-between gap-2 border-t border-line px-3 pt-4">
-            <div className="min-w-0"><div className="font-semibold">{name}</div><div className="text-[13px] text-mute">{detail}</div>{demo && <div className="mt-1 text-[13px] text-mute">{t("Sample data")}</div>}</div>
+            <div className="min-w-0"><div className="font-semibold">{name}</div><div className="text-[13px] text-mute">{detail}</div></div>
             <button onClick={() => startTransition(() => logout())} aria-label={t("Sign out")} title={t("Sign out")} className="-mr-2 grid size-11 shrink-0 place-items-center rounded-lg text-mute hover:bg-ground hover:text-ink"><Icon name="out" /></button>
           </div>
         </div>
       </div>
     </div>
   );
+}
+
+/** Shows what a colleague has just saved. It waits while a form is open, so nothing being typed is lost. */
+export function Live() {
+  const router = useRouter();
+  useEffect(() => {
+    let last: string | null = null, busy = false;
+    const look = async () => {
+      if (busy || document.hidden || document.querySelector("dialog[open]")) return;
+      busy = true;
+      try {
+        const r = await fetch("/api/changes");
+        const mark = r.status === 401 ? "out" : r.ok ? String(await r.json()) : last;
+        if (last !== null && mark !== last) router.refresh();
+        last = mark;
+      } catch { /* offline: try again next time */ } finally { busy = false; }
+    };
+    void look();
+    const timer = setInterval(look, 10_000);
+    document.addEventListener("visibilitychange", look);
+    return () => { clearInterval(timer); document.removeEventListener("visibilitychange", look); };
+  }, [router]);
+  return null;
 }
 
 export function LangToggle() {
@@ -167,14 +190,29 @@ export function ActionButton({ action, confirm: ask, children, className = "btn"
 export function Download({ href, className = "btn", children }: { href: string; className?: string; children: React.ReactNode }) {
   const { t } = useT();
   const [busy, go] = useTransition();
-  const [done, setDone] = useState<{ file?: string } | null>(null);
+  const [done, setDone] = useState<{ file?: string; chosen?: boolean } | null>(null);
   const start = async () => {
     setDone(null);
     try {
       const r = await fetch(href);
       if (!r.ok || !r.headers.get("content-type")?.includes("spreadsheet")) throw new Error(String(r.status));
       const file = r.headers.get("content-disposition")?.match(/filename="([^"]+)"/)?.[1] ?? "cases.xlsx";
-      const url = URL.createObjectURL(await r.blob());
+      const data = await r.blob();
+      // Chrome and Edge can ask where to save. Other browsers save to the Downloads folder.
+      const pick = (window as unknown as { showSaveFilePicker?: (o: object) => Promise<{ name: string; createWritable(): Promise<{ write(b: Blob): Promise<void>; close(): Promise<void> }> }> }).showSaveFilePicker;
+      if (pick) {
+        try {
+          const to = await pick({ suggestedName: file, types: [{ description: "Excel", accept: { [data.type.split(";")[0]]: [".xlsx"] } }] });
+          const w = await to.createWritable();
+          await w.write(data);
+          await w.close();
+          setDone({ file: to.name, chosen: true });
+          return;
+        } catch (e) {
+          if ((e as Error).name === "AbortError") return; // closed without saving
+        }
+      }
+      const url = URL.createObjectURL(data);
       Object.assign(document.createElement("a"), { href: url, download: file }).click();
       setTimeout(() => URL.revokeObjectURL(url), 60_000);
       setDone({ file });
@@ -189,7 +227,7 @@ export function Download({ href, className = "btn", children }: { href: string; 
             <Icon name={done.file ? "check" : "warn"} className={`mt-0.5 shrink-0 ${done.file ? "text-accent" : "text-red"}`} />
             <span className="min-w-0 flex-1">
               <b className="block font-semibold break-words">{done.file ?? t("The file could not be prepared")}</b>
-              <span className="text-mute">{t(done.file ? "Look in your Downloads folder. If the browser asks, choose Save or Keep." : "Check the internet connection, sign in again and try once more.")}</span>
+              <span className="text-mute">{t(done.chosen ? "Saved in the folder you chose." : done.file ? "Look in your Downloads folder. If the browser asks, choose Save or Keep." : "Check the internet connection, sign in again and try once more.")}</span>
             </span>
             <button type="button" aria-label={t("Close")} onClick={() => setDone(null)} className="-mt-2.5 -mr-2.5 grid size-11 shrink-0 place-items-center rounded-lg text-mute hover:bg-ground"><Icon name="close" /></button>
           </span>

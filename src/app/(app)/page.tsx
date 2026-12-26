@@ -24,10 +24,10 @@ export default async function Overview() {
   const week = o.horizon.filter((c) => c.next_hearing! <= o.soon);
   const most = Math.max(1, ...o.depts.map((d) => d.pending));
   const tiles = [
-    ["Pending cases", o.pending, t("{n} added in 30 days", { n: o.added }), "/cases", false],
-    ["Hearings in 7 days", o.week, o.week_reply ? t(o.week_reply === 1 ? "1 reply not yet filed" : "{n} replies not yet filed", { n: o.week_reply }) : t("All replies filed"), "/cases?tab=week", false],
-    ["Action needed", o.action, t("Replies and compliance"), "/cases?tab=action", false],
-    ["Compliance due", o.open, o.overdue ? t("{n} already overdue", { n: o.overdue }) : t("None overdue"), "/compliance", o.overdue > 0],
+    ["register", "Pending cases", o.pending, t("{n} added in 30 days", { n: o.added }), "/cases", false],
+    ["calendar", "Hearings in 7 days", o.week, o.week_reply ? t(o.week_reply === 1 ? "1 reply not yet filed" : "{n} replies not yet filed", { n: o.week_reply }) : t("All replies filed"), "/cases?tab=week", false],
+    ["clock", "Action needed", o.action, t("Replies and compliance"), "/cases?tab=action", false],
+    ["check", "Compliance due", o.open, o.overdue ? t("{n} already overdue", { n: o.overdue }) : t("None overdue"), "/compliance", o.overdue > 0],
   ] as const;
   return (
     <>
@@ -56,10 +56,10 @@ export default async function Overview() {
         </Section>
       )}
 
-      <section aria-label={t("Key counts")} className="card grid grid-cols-2 overflow-hidden lg:grid-cols-4">
-        {tiles.map(([label, n, note, href, bad], i) => (
-          <Link key={label} href={href} className={`flex flex-col gap-0.5 border-line px-5 py-5 hover:bg-ground sm:px-6 ${i % 2 ? "border-l" : ""} ${i > 1 ? "max-lg:border-t" : ""} ${i === 2 ? "lg:border-l" : ""}`}>
-            <span className="font-semibold">{t(label)}</span><span className="text-[34px] leading-tight font-semibold tracking-tight">{n}</span><span className={`text-sm ${bad ? "font-semibold text-red" : "text-mute"}`}>{note}</span>
+      <section aria-label={t("Key counts")} className="grid grid-cols-2 gap-4 lg:grid-cols-4 max-sm:gap-3">
+        {tiles.map(([icon, label, n, note, href, bad]) => (
+          <Link key={label} href={href} className="card lift flex flex-col gap-1 p-5 max-sm:p-4">
+            <span className="flex items-start justify-between gap-2"><span className="font-semibold">{t(label)}</span><span className={`grid size-9 shrink-0 place-items-center rounded-lg max-sm:hidden ${bad ? "bg-red-bg text-red" : "bg-accent-bg text-accent"}`}><Icon name={icon} size={18} /></span></span><span className="overflow-hidden text-[42px] leading-tight font-semibold tracking-tight"><span className="count block">{n}</span></span><span className={`text-sm ${bad ? "font-semibold text-red" : "text-mute"}`}>{note}</span>
           </Link>
         ))}
       </section>
@@ -81,7 +81,7 @@ export default async function Overview() {
         <div className="min-w-0 flex-[5_1_400px]">
           <Section title={t("Departments")} aside={<Link href="/reports" className="link">{t("Weekly report")}</Link>}>
             <div className="-mx-3 overflow-x-auto"><table className="table"><thead><tr><th>{t("Department")}</th><th>{t("Pending")}</th><th className="num">{t("Action")}</th><th className="num">{t("Overdue")}</th></tr></thead><tbody>
-              {o.depts.map((d) => <tr key={d.id} className="row-link"><td><Link className="cover font-medium" href={`/cases?dept=${d.id}`}>{lang === "hi" ? d.name_hi : d.name}</Link></td><td><span className="flex items-center gap-2.5"><span className="w-5 text-right tabular-nums">{d.pending}</span><span className="w-20"><span className="block h-2.5 rounded-r bg-bar" style={{ width: `${(d.pending / most) * 100}%` }} /></span></span></td><td className="num">{d.action || "–"}</td><td className={`num ${d.overdue ? "font-bold text-red" : "text-mute"}`}>{d.overdue || "–"}</td></tr>)}
+              {o.depts.map((d) => <tr key={d.id} className="row-link"><td><Link className="cover font-medium" href={`/cases?dept=${d.id}`}>{lang === "hi" ? d.name_hi : d.name}</Link></td><td><span className="flex items-center gap-2.5"><span className="w-5 text-right tabular-nums">{d.pending}</span><span className="w-20"><span className="grow-x block h-2.5 rounded-r bg-bar" style={{ width: `${(d.pending / most) * 100}%` }} /></span></span></td><td className="num">{d.action || "–"}</td><td className={`num ${d.overdue ? "font-bold text-red" : "text-mute"}`}>{d.overdue || "–"}</td></tr>)}
             </tbody></table></div>
           </Section>
         </div>
@@ -102,7 +102,7 @@ function Horizon({ cases, from, lang, t }: { cases: CaseRow[]; from: string; lan
             <li key={d} className="flex min-w-0 flex-col justify-end gap-2" aria-label={`${fmt(d, lang, "day")}: ${today.length}`}>
               <div className="flex min-h-[70px] flex-col justify-end gap-0.5">
                 {today.map((c) => (
-                  <Link key={c.id} href={`/cases/${c.id}`} className={`group relative block h-[18px] rounded ${color(c)} hover:opacity-85`}>
+                  <Link key={c.id} href={`/cases/${c.id}`} className={`grow-y group relative block h-[18px] rounded ${color(c)} hover:opacity-85`}>
                     <span className="sr-only">{c.case_no}, {t(READY[c.readiness].label)}</span>
                     <span aria-hidden="true" className={`pointer-events-none absolute bottom-full z-20 mb-1.5 hidden w-52 rounded-lg border border-line2 bg-white px-3 py-2 text-left text-sm shadow-md shadow-black/5 group-hover:block group-focus-visible:block ${i > 9 ? "right-0" : "left-0"}`}><b className="block font-semibold">{c.case_no}</b><span className="block text-mute">{t(c.court)}</span><span className="block text-mute">{t(READY[c.readiness].label)}</span></span>
                   </Link>

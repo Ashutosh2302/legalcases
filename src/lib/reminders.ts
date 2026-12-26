@@ -47,11 +47,16 @@ async function notify(key: string, caseId: number | null, kind: string, message:
   return result;
 }
 
-/** Tells the department at once that the SDM wants a report. */
-export async function notifyReportAsked(r: { id: number; case_id: number; case_no: string; department_id: number; text: string; due_on: string; note: string }) {
+type Asked = { id: number; case_id: number; case_no: string; department_id: number; text: string; due_on: string; note: string };
+export async function askMessage(r: Asked): Promise<string> {
   const lang = await messageLang(), t = tr(lang);
-  const message = [t("{no}: The SDM has asked for a report by {date}.", { no: r.case_no, date: fmt(r.due_on, lang, "long") }), `${sentence(r.text)}`, r.note].filter(Boolean).join(" ");
-  return notify(`ask:${r.id}`, r.case_id, "ask", message, forDept(await active(), r.department_id));
+  return [t("{no}: The SDM has asked for a report by {date}.", { no: r.case_no, date: fmt(r.due_on, lang, "long") }), `${sentence(r.text)}`, r.note].filter(Boolean).join(" ");
+}
+/** The people who receive messages for a department. */
+export const contacts = async (department: number) => forDept(await active(), department);
+/** Tells the department at once that the SDM wants a report. */
+export async function notifyReportAsked(r: Asked) {
+  return notify(`ask:${r.id}`, r.case_id, "ask", await askMessage(r), forDept(await active(), r.department_id));
 }
 
 /**

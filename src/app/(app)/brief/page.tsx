@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CopyButton } from "@/components/client";
+import { Send } from "@/components/send";
 import { Empty, Icon, Ready } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
 import { fmt } from "@/lib/dates";
@@ -27,7 +27,7 @@ export default async function Brief() {
           {!first.length && !unlisted.length && <li className="px-4"><Empty>{t("Nothing needs attention today.")}</Empty></li>}
         </ul>
       </section>
-      <div className="flex flex-wrap gap-2.5"><Link href="/compliance" className="btn btn-main flex-1"><Icon name="check" />{t("Compliance")}</Link><CopyButton text={text} /></div>
+      <div className="flex flex-wrap gap-2.5"><Link href="/compliance" className="btn btn-main flex-1"><Icon name="check" />{t("Compliance")}</Link><Send text={text} t={t} copy /></div>
     </div>
   );
 }

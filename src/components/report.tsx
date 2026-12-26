@@ -1,16 +1,18 @@
 import { ActionForm, Modal } from "@/components/client";
+import { Send } from "./send";
 import { answerReport, askReport } from "@/lib/actions";
 import { courtDay, fmt, today, type Lang } from "@/lib/dates";
 import type { T } from "@/lib/i18n";
+import { askMessage, contacts } from "@/lib/reminders";
 import type { ReportRow, User } from "@/lib/types";
 
 type Props = { u: User; r?: ReportRow; t: T; lang: Lang };
 
 /** The next step on an open direction: ask for a report, see that one is awaited, or give it. */
-export function ReportStep({ u, r, t, lang, direction }: Props & { direction: { id: number; text: string; responsible: string } }) {
+export async function ReportStep({ u, r, t, lang, direction }: Props & { direction: { id: number; text: string; responsible: string } }) {
   const waiting = r && !r.answered_on, T = today();
-  if (waiting && u.role !== "sdm") {
-    if (u.role === "officer" && u.department_id !== r.department_id) return null;
+  if (waiting && u.role === "officer") {
+    if (u.department_id !== r.department_id) return null;
     return (
       <Modal small label={t("Give report")} title={t("Give report to the SDM")}>
         <p className="font-medium">{r.text}</p>
@@ -22,7 +24,28 @@ export function ReportStep({ u, r, t, lang, direction }: Props & { direction: { 
       </Modal>
     );
   }
-  if (waiting) return <span className={`text-sm font-semibold whitespace-nowrap ${r.due_on < T ? "text-red" : "text-mute"}`}>{t(r.due_on < T ? "Report was due {d}" : "Report due {d}", { d: fmt(r.due_on, lang, "short") })}</span>;
+  if (waiting) {
+    const [message, people] = await Promise.all([askMessage(r), contacts(r.department_id)]);
+    return (
+      <span className="flex flex-wrap items-center gap-x-4 sm:flex-col sm:items-end">
+        <span className={`text-sm font-semibold whitespace-nowrap ${r.due_on < T ? "text-red" : "text-mute"}`}>{t(r.due_on < T ? "Report was due {d}" : "Report due {d}", { d: fmt(r.due_on, lang, "short") })}</span>
+        <Modal small label={t("Send or record answer")} title={t("Report asked for")}>
+          <section className="flex flex-col gap-3">
+            <p className="rounded-lg bg-accent-bg px-4 py-3">{message}</p>
+            <p className="text-sm text-mute">{people[0] ? t("Send to {name} from your own phone or email.", { name: t(people[0].name) }) : t("Send it from your own phone or email.")}</p>
+            <Send text={message} phone={people[0]?.phone} email={people[0]?.email} t={t} copy />
+          </section>
+          <section className="flex flex-col gap-3 border-t border-line pt-5">
+            <h3 className="font-semibold">{t("When the officer replies")}</h3>
+            <ActionForm action={answerReport.bind(null, r.id)} submit={t("Save answer")}>
+              <label className="field">{t("What the officer reported")}<textarea className="input" name="answer" rows={3} maxLength={1000} required /></label>
+              <label className="field max-w-60">{t("Will be completed by")}<input className="input" type="date" name="expected_on" min={T} required /></label>
+            </ActionForm>
+          </section>
+        </Modal>
+      </span>
+    );
+  }
   if (u.role === "officer") return null;
   return (
     <Modal small label={t(r ? "Ask again" : "Ask for report")} title={t("Ask for a report")}>

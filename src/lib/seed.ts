@@ -90,6 +90,9 @@ function recorder() {
   return { list, prepare };
 }
 
+/** The account the demonstration opens with. */
+export const OFFICE = ["SDM office, Dabra", "एसडीएम कार्यालय, डबरा", "Full access"];
+
 export function sampleCases(departments: { id: number; name: string }[], password = process.env.DEMO_PASSWORD || "dabra-demo-2026"): Stmt[] {
   const d = recorder();
   const T = today();
@@ -109,7 +112,8 @@ export function sampleCases(departments: { id: number; name: string }[], passwor
 
   {
     insUser.run("SDM, Dabra", "एसडीएम, डबरा", "sdm", hash, "sdm", "Sub-Divisional Magistrate", null);
-    insUser.run("Reader, SDM Court", "रीडर, एसडीएम न्यायालय", "admin", hash, "admin", "Administrator", null);
+    insUser.run(OFFICE[0], OFFICE[1], "admin", hash, "admin", OFFICE[2], null);
+    d.prepare("INSERT INTO settings (key, value) VALUES ('sample_day', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").run(T);
     insUser.run("Officer, Nagar Palika", "अधिकारी, नगर पालिका", "officer", hash, "officer", "Department officer", dep["Nagar Palika"]);
 
     const doc = (c: number, kind: string, title: string, date: string, pages: string[]) => {

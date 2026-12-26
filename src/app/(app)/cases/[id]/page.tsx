@@ -8,6 +8,7 @@ import { addDirections, addDocument, addInstruction, closeCase, completeDirectio
 import { aiFeatures } from "@/lib/ai";
 import { requireUser } from "@/lib/auth";
 import { daysBetween, fmt, today } from "@/lib/dates";
+import { DEMO } from "@/lib/db";
 import { getT } from "@/lib/lang";
 import { getCaseFile, reportsByDirection, riskOf } from "@/lib/queries";
 import { CASE_TYPES, DOC_KINDS } from "@/lib/types";
@@ -142,7 +143,7 @@ export default async function CasePage({ params }: Props) {
             <Ask caseId={c.id} examples={[c.case_type === "CONC" ? t("Within how many days was the name to be restored?") : t("What did the court direct?"), t("When is the next hearing?")]} />
           </Section></div>}
           {u.role !== "officer" && open && (
-            <div className="no-print"><Section title={t(u.role === "sdm" ? "Give an instruction" : "Add an office note")}>
+            <div className="no-print"><Section title={t(u.role === "sdm" || DEMO ? "Give an instruction" : "Add an office note")}>
               <ActionForm action={addInstruction.bind(null, c.id)} submit={t("Add to case history")} reset><textarea className="input" name="text" rows={3} aria-label={t("Instruction")} placeholder={t("For example: complete this before the hearing and report to me.")} required /></ActionForm>
             </Section></div>
           )}

@@ -1,7 +1,7 @@
 import { createClient, type Client, type InValue } from "@libsql/client";
 import fs from "node:fs";
 import path from "node:path";
-import { sampleCases } from "./seed";
+import { OFFICE, sampleCases } from "./seed";
 
 const DATA_DIR = path.resolve(/* turbopackIgnore: true */ process.cwd(), process.env.DATA_DIR || "./data");
 export const DEMO = process.env.DEMO_MODE === "true";
@@ -64,7 +64,7 @@ const DEPARTMENTS: [string, string][] = [
 ];
 
 /** Raise this when SCHEMA changes, so a running installation is brought up to date once. */
-const VERSION = "2";
+const VERSION = "3";
 export interface Stmt { sql: string; args?: Record<string, unknown> | unknown[] }
 
 const g = globalThis as unknown as { __ccmsDb?: Promise<Client> };
@@ -85,6 +85,8 @@ async function open(): Promise<Client> {
   await c.executeMultiple(SCHEMA);
   // Databases made before the morning summary existed get its column here.
   if (!(await c.execute("SELECT 1 FROM pragma_table_info('recipients') WHERE name = 'digest'")).rows.length) await c.execute("ALTER TABLE recipients ADD COLUMN digest INTEGER NOT NULL DEFAULT 0");
+  // The demonstration once had three accounts to choose from; the full-access one now stands for the whole office.
+  if (DEMO) await c.execute({ sql: "UPDATE users SET name = ?, name_hi = ?, designation = ? WHERE username = 'admin' AND name = 'Reader, SDM Court'", args: OFFICE });
   await c.batch([
     ...DEPARTMENTS.map((args) => ({ sql: "INSERT OR IGNORE INTO departments (name, name_hi) VALUES (?, ?)", args })),
     ...[["officer_scope", "own"], ["reminder_days", "7"], ["message_lang", "hi"]].map((args) => ({ sql: "INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)", args })),

@@ -2,6 +2,7 @@
 import { randomUUID } from "node:crypto";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { audit, endSession, requireAdmin, requireUser, startSession } from "./auth";
@@ -10,7 +11,7 @@ import { fmt, isIsoDate, today } from "./dates";
 import { readPages, sniff } from "./files";
 import { hashPassword, verifyPassword } from "./password";
 import { departments, getCase, getDocument, getReport } from "./queries";
-import { notifyReportAsked, runReminders } from "./reminders";
+import { notifyReportAsked, ranToday, runReminders } from "./reminders";
 import { readRegister, type RowError } from "./import";
 import { aiFeatures } from "./ai";
 import { resetStatements } from "./seed";
@@ -42,13 +43,14 @@ export async function login(_: FormState, f: FormData): Promise<FormState> {
   await startSession(u.id);
   redirect("/");
 }
-export async function demoLogin(f: FormData) {
+/** The demonstration has one account, which can do everything. */
+export async function demoLogin() {
   if (!DEMO) return;
-  const username = str(f, "username");
-  if (!["sdm", "admin", "officer"].includes(username)) return;
-  const u = await one<{ id: number }>("SELECT id FROM users WHERE username = @username AND active = 1", { username });
+  const u = await one<{ id: number }>("SELECT id FROM users WHERE username = 'admin' AND active = 1");
   if (!u) return;
   await startSession(u.id);
+  // The day's messages are ready for whoever opens it first.
+  after(async () => { if (!(await ranToday())) await runReminders(); });
   redirect("/");
 }
 export async function logout() {
@@ -184,7 +186,7 @@ export async function addInstruction(caseId: number, _: FormState, f: FormData):
   const text = str(f, "text");
   if (!c) return { error: "This case was not found." };
   if (text.length < 3 || text.length > 1000) return { error: "Write the instruction in 3 to 1,000 characters." };
-  await save([event(caseId, u.id, "instruction", u.role === "sdm" ? "Instruction from the SDM" : "Office note", text)]);
+  await save([event(caseId, u.id, "instruction", u.role === "sdm" || DEMO ? "Instruction from the SDM" : "Office note", text)]);
   await audit(u, "Added instruction", c.case_no);
   refresh();
   return { ok: "Instruction added to the case history." };
@@ -286,7 +288,7 @@ export async function askReport(directionId: number, _: FormState, f: FormData):
   refresh();
   return { ok: "Report asked for." };
 }
-/** An officer may answer for their own department only. The case record itself is not changed. */
+/** An officer may answer for their own department only. The SDM's office may record an answer it received, in the officer's name. The case record itself is not changed. */
 export async function answerReport(id: number, _: FormState, f: FormData): Promise<FormState> {
   const u = await requireUser();
   const r = await getReport(u, id);
@@ -296,12 +298,12 @@ export async function answerReport(id: number, _: FormState, f: FormData): Promi
   if (answer.length < 5 || answer.length > 1000) return { error: "Write the report in 5 to 1,000 characters." };
   if (!isIsoDate(expected) || expected < today()) return { error: "Enter the date by which it will be completed." };
   await save([
-    { sql: "UPDATE report_requests SET answer=@answer, expected_on=@expected, answered_by=@by, answered_on=@on WHERE id=@id AND answered_on IS NULL", args: { id, answer, expected, by: u.name, on: today() } },
+    { sql: "UPDATE report_requests SET answer=@answer, expected_on=@expected, answered_by=@by, answered_on=@on WHERE id=@id AND answered_on IS NULL", args: { id, answer, expected, by: u.role === "officer" ? u.name : r.responsible, on: today() } },
     event(r.case_id, u.id, "report", "Report from the department", `${answer} Expected to be completed by ${fmt(expected, "en", "long")}.`),
   ]);
   await audit(u, "Gave report", r.case_no);
   refresh();
-  return { ok: "Report sent to the SDM." };
+  return { ok: "Report saved." };
 }
 
 // ---------------------------------------------------------------- alerts

@@ -13,23 +13,23 @@ npm run build
 npm start
 ```
 
-Open http://localhost:3000 and choose SDM, Administrator or Department officer. Use `npm run dev` instead while changing code.
+Open http://localhost:3000 and choose Open the demonstration. That one account can do everything. Use `npm run dev` instead while changing code.
 
-The sample cases are fictional, with dates counted from the day they are loaded. **On the morning of the presentation**, sign in as Administrator and use Settings > Reset sample data. Then run `sh samples/make-sample.sh` to date the sample order to yesterday.
+The sample cases are fictional, with dates counted from the day they are loaded. While nobody has changed anything, the daily run moves them on with the calendar. **On the morning of the presentation**, use Settings > Reset sample data. Then run `sh samples/make-sample.sh` to date the sample order to yesterday.
 
 ## A ten-minute walk through
 
-1. **SDM, Overview.** Three orders are past their date. `WP/8862` already carries the officer's report and a completion date.
+1. **Overview.** Three orders are past their date. `WP/8862` already carries the officer's report and a completion date.
 2. **Ask for report** on `WP/20417`. Keep the date, add a note, send. The row now shows when the report is due.
-3. **Department officer.** Sign out and open the officer's view. Only Nagar Palika cases are there. Choose Give report, write two lines and a completion date.
+3. **The answer.** Choose Send or record answer. Send the message from your own WhatsApp or email, then enter what the officer replied and the completion date. The Overview shows it at once, also in a second window left open.
 4. **SDM again.** The answer sits under the order. This is the moment to pause on.
 5. **Compliance.** The record of each officer: pending, overdue, and how many were completed on time.
 6. **`CONC/1184`, Hearing brief.** One page with the position, the directions, the history and the papers to carry. Print it and hand it over.
-7. **Alerts**, as Administrator. Prepare today's messages. They are in Hindi, with one morning summary for the SDM.
+7. **Alerts.** Prepare today's messages, and press Send to pass one on from your own WhatsApp or email. They are in Hindi, with one morning summary for the SDM.
 8. **Case register, Import from Excel.** Show the template. The tehsil's own register can be in the system the same day it is typed in.
 9. **Reports.** Print the weekly review. Switch to Hindi at any point.
 
-To show how an order is added: as Administrator open `WP/22051`, Add document, choose `samples/sample-court-order.pdf` with yesterday's date. Then use Add direction to enter "Carry out a fresh demarcation of Khasra 12/6", due in 15 days, page 1 of the order.
+To show how an order is added: open `WP/22051`, Add document, choose `samples/sample-court-order.pdf` with yesterday's date. Then use Add direction to enter "Carry out a fresh demarcation of Khasra 12/6", due in 15 days, page 1 of the order.
 
 ## Put the demonstration online (Vercel and Turso)
 
@@ -58,7 +58,7 @@ The SDM sees everything, asks for reports and gives instructions. The administra
 
 ### Messages
 
-Until a service is connected, messages are recorded on the Alerts page and not sent. Set `SMS_WEBHOOK_URL`, `EMAIL_WEBHOOK_URL` or `WHATSAPP_WEBHOOK_URL`. The app sends each one `POST {"to", "message"}`. SMS in India needs a registered sender and approved templates (DLT); WhatsApp needs a business account.
+Until a service is connected, messages are kept on the Alerts page, and Send opens each one in your own WhatsApp or email. Set `SMS_WEBHOOK_URL`, `EMAIL_WEBHOOK_URL` or `WHATSAPP_WEBHOOK_URL`. The app sends each one `POST {"to", "message"}`. SMS in India needs a registered sender and approved templates (DLT); WhatsApp needs a business account.
 
 Messages are in Hindi or English (Settings). Directions stay in the language they were entered in. People marked "Send the morning message every day" also get one summary.
 
