@@ -58,9 +58,10 @@ export const Ready = ({ value, t }: { value: Readiness; t: T }) => <Chip tone={R
 
 export const Soon = ({ children }: { children: React.ReactNode }) => <span className="inline-flex items-center rounded-md border border-line2 bg-ground px-2 py-0.5 text-mini font-semibold whitespace-nowrap text-mute">{children}</span>;
 
+/** The logo: a case file with the scales of justice. The browser tab (app/icon.svg) shows the scales alone. */
 export const Brand = ({ t }: { t: T }) => (
   <span className="flex items-center gap-3">
-    <svg width="36" height="36" viewBox="0 0 32 32" aria-hidden="true" className="shrink-0 rounded-[0.5625rem] shadow-[0_6px_14px_-6px_rgb(27_83_78/0.7)]"><rect width="32" height="32" fill="#256d66" /><path d="M9 7h9l5 5v13H9z M18 7v5h5 M12.500 18l2.800 2.800L20 15.500" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+    <svg viewBox="0 0 64 64" aria-hidden="true" className="size-9 shrink-0 rounded-[0.5625rem] shadow-[0_6px_14px_-6px_rgb(27_83_78/0.7)]"><rect width="64" height="64" fill="#256d66"/><path fill="#fff" d="M15 8H37.500V17A4 4 0 0 0 41.500 21H51V53A3.500 3.500 0 0 1 47.500 56.500H16.500A3.500 3.500 0 0 1 13 53V11.500A3.500 3.500 0 0 1 16.500 8Z"/><path fill="#8fc4bb" d="M40.500 8.500 50.500 18.300H42A1.500 1.500 0 0 1 40.500 16.800Z"/><g fill="none" stroke="#256d66" strokeLinecap="round" strokeLinejoin="round"><path strokeWidth="3.4" d="M32 25.500V49M25 49.500H39M22.500 30H41.500"/><path strokeWidth="2" d="M18 40 23 30.500 28 40M36 40 41 30.500 46 40"/></g><path fill="#256d66" d="M17 39.500H29A6 5.500 0 0 1 17 39.500ZM35 39.500H47A6 5.500 0 0 1 35 39.500Z"/></svg>
     <span className="leading-snug lang-hi:leading-normal"><span className="block font-bold">{t("Court Case Monitoring")}</span><span className="block text-sm text-mute">{t("Dabra Tehsil")}</span></span>
   </span>
 );
