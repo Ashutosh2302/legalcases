@@ -10,6 +10,18 @@ const nextConfig: NextConfig = {
     root: __dirname,
     rules: { "*.css": { loaders: ["@tailwindcss/turbopack"], as: "*.css" } },
   },
+  async rewrites() {
+    return {
+      beforeFiles: [
+        // WhatsApp and similar apps, reading a shared link to draw its preview.
+        { source: "/:path((?!_next|api|share)[^.]*)", has: [{ type: "header" as const, key: "user-agent", value: "(WhatsApp|facebookexternalhit|Facebot|TelegramBot|Twitterbot|LinkedInBot|Slackbot).*" }], destination: "/share" },
+        // Signed out: the sign-in page answers at the main address, without a redirect.
+        { source: "/", missing: [{ type: "cookie" as const, key: "ccms_session" }], destination: "/login" },
+      ],
+      afterFiles: [],
+      fallback: [],
+    };
+  },
   async headers() {
     return [
       {
